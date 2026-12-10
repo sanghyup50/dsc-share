@@ -48,12 +48,19 @@ button{display:block;width:100%;min-height:56px;border:0;border-radius:14px;font
       catch (e2) { say('보고문을 길게 눌러 복사해 주세요.'); return false; }
     }
   }
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const kakaoIntent = () => 'intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT=' +
+    encodeURIComponent(text) + ';package=com.kakao.talk;end';
   document.getElementById('share').addEventListener('click', async () => {
     if (!text) return say('보낼 보고문이 없습니다.');
     if (navigator.share) {
-      try { await navigator.share({ text }); say('공유 화면에서 카카오톡을 선택하세요.'); }
-      catch (e) { if (e.name !== 'AbortError') { await copy(); } }
-    } else { await copy(); }
+      try { await navigator.share({ text }); say('공유 화면에서 카카오톡을 선택하세요.'); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    // 공유창 미지원(앱 내부 브라우저 등): 먼저 복사해 두고, 안드로이드는 카카오톡 공유 화면을 직접 연다
+    await copy();
+    if (isAndroid) { location.href = kakaoIntent(); say('카카오톡이 열리면 대화방을 선택하세요. 안 열리면 카카오톡에서 붙여넣기 하세요.'); }
+    else { say('복사했습니다. 카카오톡 대화방에 붙여넣기 하세요. (공유창이 안 되면 Safari/Chrome에서 열어 주세요)'); }
   });
   document.getElementById('copy').addEventListener('click', () => { if (text) copy(); else say('복사할 보고문이 없습니다.'); });
   document.getElementById('back').addEventListener('click', () => history.length > 1 ? history.back() : window.close());
