@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DSC 설비고장 신고 보기</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DSC 동산화학">
+<meta property="og:title" content="DSC 설비고장 신고 보기">
+<meta property="og:description" content="눌러서 설비고장신고 앱에서 열기">
+<meta property="og:image" content="https://sanghyup50.github.io/dsc-share/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<style>
+body{margin:0;background:#C8102E;color:#fff;font:17px/1.6 'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+b{font-size:44px;letter-spacing:2px}
+a{color:#fff;display:inline-block;margin-top:18px;padding:12px 22px;border:2px solid #fff;border-radius:12px;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div>
+<b>DSC</b>
+<p id="m">설비고장신고 앱을 여는 중입니다…</p>
+<a id="go" href="#">앱에서 열기</a>
+</div>
+<script>
+{
+  const APP = 'd760cbc9-43c5-4495-b73d-546a85fad1e8';
+  const NAME = 'DSC설비고장신고-49328771';
+  const id = new URLSearchParams(location.search).get('id') || '';
+  let url = 'https://www.appsheet.com/start/' + APP + '#appName=' + encodeURIComponent(NAME);
+  if (/^[A-Za-z0-9_-]{1,40}$/.test(id)) url += '&view=' + encodeURIComponent('고장이력_Detail') + '&row=' + encodeURIComponent(id);
+  else url += '&view=' + encodeURIComponent('고장이력');
+  document.getElementById('go').href = url;
+  location.replace(url);
+}
+</script>
+</body>
+</html>

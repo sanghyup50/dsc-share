@@ -40,6 +40,10 @@ button{display:block;width:100%;min-height:56px;border:0;border-radius:14px;font
   text = text.split(/\r?\n/)
     .filter(l => !/(https?:\/\/|www\.|appsheet\.com|_Images\/|\.jpe?g\b|\.png\b)/i.test(l))
     .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  // 맨 끝에 DSC 링크 한 줄: 카톡 미리보기는 DSC 카드, 누르면 앱의 해당 신고 건이 열림
+  const rid = new URLSearchParams(location.search).get('id') || '';
+  if (text && /^[A-Za-z0-9_-]{1,40}$/.test(rid))
+    text += '\n\n▶ 앱에서 보기\nhttps://sanghyup50.github.io/dsc-share/r.html?id=' + rid;
   const box = document.getElementById('txt'), msg = document.getElementById('msg');
   if (text) box.textContent = text;
   const say = t => { msg.textContent = t; };
