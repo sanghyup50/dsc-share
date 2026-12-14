@@ -36,6 +36,10 @@ button{display:block;width:100%;min-height:56px;border:0;border-radius:14px;font
   const raw = location.hash.slice(1);
   let text = '';
   try { text = decodeURIComponent(raw.replace(/\+/g, ' ')); } catch (e) { text = raw; }
+  // 카톡 미리보기 카드(로고·링크)가 생기지 않도록 링크가 든 줄과 링크 주소를 지움
+  text = text.split(/\r?\n/)
+    .filter(l => !/(https?:\/\/|www\.|appsheet\.com|_Images\/|\.jpe?g\b|\.png\b)/i.test(l))
+    .join('\n').replace(/\n{3,}/g, '\n\n').trim();
   const box = document.getElementById('txt'), msg = document.getElementById('msg');
   if (text) box.textContent = text;
   const say = t => { msg.textContent = t; };
