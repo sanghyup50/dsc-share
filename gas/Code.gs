@@ -298,7 +298,7 @@ function update_(me, req) {
 }
 
 /* ---------- 관리자용: 편집기에서 직접 실행 ---------- */
-// 1) 사용자 시트에 PIN 열이 없으면 만들고, 비어 있는 승인 사용자에게 4자리 PIN 부여
+// 1) 사용자 시트에 PIN 열이 없으면 만들고, 비어 있는 승인 사용자에게 6자리 PIN 부여
 function 관리_PIN발급() {
   const t = table_('사용자');
   let c = t.head.indexOf('PIN');
@@ -307,7 +307,7 @@ function 관리_PIN발급() {
   const ni = t.head.indexOf('이름');
   t.rows.forEach(x => {
     if (String(x.r[ni] || '').trim() && !String(x.r[c] || '').trim())
-      t.sh.getRange(x.row, c + 1).setValue(String(Math.floor(1000 + Math.random() * 9000)));
+      t.sh.getRange(x.row, c + 1).setValue(String(Math.floor(100000 + Math.random() * 900000)));
   });
 }
 // 2) 권한 확인용: 편집기에서 한 번 실행하면 시트·드라이브 접근 승인 창이 뜸
