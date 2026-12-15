@@ -92,7 +92,7 @@ th{color:var(--mute);font-weight:500;font-size:12px}
 .sheet .hd button{border:0;background:none;font-size:26px;line-height:1;padding:4px 8px}
 #scanBox{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:1}
 #scanBox video{width:100%;height:100%;object-fit:cover}
-#scanBox .frame{position:absolute;inset:18%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#scanBox .frame{position:absolute;inset:15%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 #zoom{position:fixed;inset:0;z-index:30;background:#000;display:none;align-items:center;justify-content:center}
 #zoom img{max-width:100%;max-height:100%}
 .lang{display:flex;gap:6px;justify-content:center;margin-top:14px}
@@ -238,11 +238,11 @@ const SHARE = 'https://sanghyup50.github.io/dsc-share/';
 /* ---------- 다국어 ---------- */
 const T = {
   KO: {app:'설비고장 신고',logout:'로그아웃',login:'로그인',name:'이름',loginBtn:'로그인',pinNote:'PIN(6자리)은 관리자에게 받으세요.',newTitle:'설비고장 신고',equip:'설비',eqPh:'설비코드 또는 이름 검색',type:'고장유형',stop:'라인정지',symptom:'고장현상',symPh:'예) 사출 실린더 오일 누유 (5자 이상)',photos:'사진',photoNote:'1장 필수, 최대 3장',save:'저장',open:'미처리',all:'전체',searchPh:'설비·내용·신고자 검색',back:'← 목록',kTotal:'신고 (전체)',kOpen:'미처리',kStop:'라인정지 미처리',kMttr:'평균 수리시간(분)',dOpen:'미처리 (경과시간 긴 순)',dType:'고장유형별 건수',dEq:'설비별 건수 (상위 10)',dMonth:'월별 신고 건수',navNew:'신고',navList:'이력',navDash:'대시보드',scanTitle:'설비 QR 스캔',scanPhoto:'사진으로 찍어서 인식',repTitle:'수리 결과 입력',tech:'수리담당',startAt:'수리 시작',endAt:'완료 일시',cause:'원인',action:'조치내용',parts:'교체부품',noPart:'부품 없음 (구매 필요)',needPart:'필요부품',buyDate:'구매 예정일',manual:'수리·정지 시간 직접 입력 (비우면 자동 계산)',repH:'수리 시간',repM:'수리 분',stopH:'정지 시간',stopM:'정지 분',check:'점검포인트',prevent:'재발방지대책',after:'조치 후 사진',saveDone:'수리 완료 저장',
-    addPhoto:'＋ 사진',startRepair:'수리 시작',doneRepair:'수리 완료 입력',share:'카톡 공유',reportedAt:'신고일시',reporter:'신고자',status:'상태',stopMin:'정지시간',repMin:'수리시간',min:'분',none:'해당 없음',saved:'저장했습니다.',saving:'저장 중…',loading:'불러오는 중…',needEq:'설비를 선택하세요.',reqMiss:'필수 입력: ',scanHint:'QR을 네모 안에 맞추세요.',noCam:'카메라를 열 수 없습니다. 아래 버튼으로 사진을 찍어 주세요.',notFound:'설비를 찾지 못했습니다: ',qrFail:'QR을 읽지 못했습니다. 다시 찍어 주세요.',elapsed:'경과',h:'시간',noOpen:'미처리 신고가 없습니다.',empty:'자료가 없습니다.',offline:'서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.',photoLoad:'사진 불러오는 중',photoFail:'사진 없음',confirmStart:'수리를 시작합니다.',chooseType:'— 선택 —',noType:'미입력'},
+    addPhoto:'＋ 사진',startRepair:'수리 시작',doneRepair:'수리 완료 입력',share:'카톡 공유',reportedAt:'신고일시',reporter:'신고자',status:'상태',stopMin:'정지시간',repMin:'수리시간',min:'분',none:'해당 없음',saved:'저장했습니다.',saving:'저장 중…',loading:'불러오는 중…',needEq:'설비를 선택하세요.',reqMiss:'필수 입력: ',scanHint:'QR을 네모 안에 꽉 차게 맞추고 10~15cm 거리에서 잠시 멈추세요.',scanSlow:'인식이 안 되면 조금 멀리/가까이 움직이거나, 아래 [사진으로 찍어서 인식]을 누르세요.',noCam:'카메라를 열 수 없습니다. 아래 버튼으로 사진을 찍어 주세요.',notFound:'설비를 찾지 못했습니다: ',qrFail:'QR을 읽지 못했습니다. 다시 찍어 주세요.',elapsed:'경과',h:'시간',noOpen:'미처리 신고가 없습니다.',empty:'자료가 없습니다.',offline:'서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.',photoLoad:'사진 불러오는 중',photoFail:'사진 없음',confirmStart:'수리를 시작합니다.',chooseType:'— 선택 —',noType:'미입력'},
   EN: {app:'Breakdown report',logout:'Log out',login:'Sign in',name:'Name',loginBtn:'Sign in',pinNote:'Ask your manager for your 6-digit PIN.',newTitle:'Report a breakdown',equip:'Equipment',eqPh:'Search code or name',type:'Failure type',stop:'Line stopped?',symptom:'Symptom',symPh:'e.g. injection cylinder oil leak (5+ chars)',photos:'Photos',photoNote:'1 required, up to 3',save:'Save',open:'Open',all:'All',searchPh:'Search equipment, text, reporter',back:'← List',kTotal:'Reports (all)',kOpen:'Open',kStop:'Open with line stop',kMttr:'Avg repair (min)',dOpen:'Open (longest waiting first)',dType:'By failure type',dEq:'By equipment (top 10)',dMonth:'Reports by month',navNew:'Report',navList:'History',navDash:'Dashboard',scanTitle:'Scan equipment QR',scanPhoto:'Take a photo of the QR',repTitle:'Repair result',tech:'Repaired by',startAt:'Repair start',endAt:'Completed at',cause:'Cause',action:'Action taken',parts:'Replaced parts',noPart:'No part in stock (order needed)',needPart:'Part needed',buyDate:'Purchase date',manual:'Enter times manually (blank = automatic)',repH:'Repair hours',repM:'Repair min',stopH:'Stop hours',stopM:'Stop min',check:'Check point',prevent:'Prevention',after:'Photo after repair',saveDone:'Save as completed',
-    addPhoto:'＋ Photo',startRepair:'Start repair',doneRepair:'Enter repair result',share:'Share to KakaoTalk',reportedAt:'Reported',reporter:'Reporter',status:'Status',stopMin:'Stop time',repMin:'Repair time',min:'min',none:'—',saved:'Saved.',saving:'Saving…',loading:'Loading…',needEq:'Choose the equipment.',reqMiss:'Required: ',scanHint:'Fit the QR inside the square.',noCam:'Camera unavailable. Use the button below to take a photo.',notFound:'Equipment not found: ',qrFail:'Could not read the QR. Try again.',elapsed:'Waiting',h:'h',noOpen:'No open reports.',empty:'No data.',offline:'Cannot reach the server. Try again shortly.',photoLoad:'Loading photo',photoFail:'No photo',confirmStart:'Repair started.',chooseType:'— Select —',noType:'(blank)'},
+    addPhoto:'＋ Photo',startRepair:'Start repair',doneRepair:'Enter repair result',share:'Share to KakaoTalk',reportedAt:'Reported',reporter:'Reporter',status:'Status',stopMin:'Stop time',repMin:'Repair time',min:'min',none:'—',saved:'Saved.',saving:'Saving…',loading:'Loading…',needEq:'Choose the equipment.',reqMiss:'Required: ',scanHint:'Fill the square with the QR and hold still at 10–15 cm.',scanSlow:'Not reading? Move a little closer or farther, or use the photo button below.',noCam:'Camera unavailable. Use the button below to take a photo.',notFound:'Equipment not found: ',qrFail:'Could not read the QR. Try again.',elapsed:'Waiting',h:'h',noOpen:'No open reports.',empty:'No data.',offline:'Cannot reach the server. Try again shortly.',photoLoad:'Loading photo',photoFail:'No photo',confirmStart:'Repair started.',chooseType:'— Select —',noType:'(blank)'},
   MY: {app:'စက်ချို့ယွင်းမှု အစီရင်ခံ',logout:'ထွက်မည်',login:'ဝင်မည်',name:'အမည်',loginBtn:'ဝင်မည်',pinNote:'PIN ကို မန်နေဂျာထံ တောင်းပါ။',newTitle:'စက်ချို့ယွင်းမှု အစီရင်ခံ',equip:'စက်',eqPh:'စက်ကုဒ် သို့ အမည် ရှာပါ',type:'ချို့ယွင်းမှု အမျိုးအစား',stop:'လိုင်းရပ်ပါသလား',symptom:'ဖြစ်ပုံ',symPh:'ဥပမာ - ဆလင်ဒါ ဆီယို',photos:'ဓာတ်ပုံ',photoNote:'၁ ပုံ မဖြစ်မနေ၊ အများဆုံး ၃ ပုံ',save:'သိမ်းမည်',open:'မပြီးသေး',all:'အားလုံး',searchPh:'ရှာပါ',back:'← စာရင်း',kTotal:'အစီရင်ခံ (အားလုံး)',kOpen:'မပြီးသေး',kStop:'လိုင်းရပ် မပြီးသေး',kMttr:'ပြင်ချိန် ပျမ်းမျှ (မိနစ်)',dOpen:'မပြီးသေး',dType:'အမျိုးအစားအလိုက်',dEq:'စက်အလိုက် (ထိပ်ဆုံး ၁၀)',dMonth:'လအလိုက်',navNew:'အစီရင်ခံ',navList:'မှတ်တမ်း',navDash:'ဒက်ရှ်ဘုတ်',scanTitle:'စက် QR စကင်ဖတ်',scanPhoto:'QR ကို ဓာတ်ပုံရိုက်ပါ',repTitle:'ပြင်ဆင်မှု ရလဒ်',tech:'ပြင်သူ',startAt:'စတင်ချိန်',endAt:'ပြီးချိန်',cause:'အကြောင်းရင်း',action:'ဆောင်ရွက်ချက်',parts:'လဲလှယ်သော အစိတ်အပိုင်း',noPart:'အစိတ်အပိုင်း မရှိ (ဝယ်ရန်)',needPart:'လိုအပ်သော အစိတ်အပိုင်း',buyDate:'ဝယ်မည့်ရက်',manual:'အချိန် ကိုယ်တိုင်ထည့် (ကွက်လပ် = အလိုအလျောက်)',repH:'ပြင်ချိန် နာရီ',repM:'ပြင်ချိန် မိနစ်',stopH:'ရပ်ချိန် နာရီ',stopM:'ရပ်ချိန် မိနစ်',check:'စစ်ဆေးရန်',prevent:'ထပ်မဖြစ်စေရန်',after:'ပြင်ပြီး ဓာတ်ပုံ',saveDone:'ပြီးဆုံးကြောင်း သိမ်းမည်',
-    addPhoto:'＋ ဓာတ်ပုံ',startRepair:'ပြင်ဆင်မှု စတင်',doneRepair:'ပြင်ဆင်မှု ရလဒ် ထည့်',share:'KakaoTalk ဖြင့် မျှဝေ',reportedAt:'အစီရင်ခံချိန်',reporter:'အစီရင်ခံသူ',status:'အခြေအနေ',stopMin:'ရပ်ချိန်',repMin:'ပြင်ချိန်',min:'မိနစ်',none:'—',saved:'သိမ်းပြီးပါပြီ။',saving:'သိမ်းနေသည်…',loading:'ဖွင့်နေသည်…',needEq:'စက်ကို ရွေးပါ။',reqMiss:'မဖြစ်မနေ ထည့်ရန်: ',scanHint:'QR ကို လေးထောင့်ထဲ ထားပါ။',noCam:'ကင်မရာ မဖွင့်နိုင်ပါ။ အောက်ခလုတ်ဖြင့် ဓာတ်ပုံရိုက်ပါ။',notFound:'စက် မတွေ့ပါ: ',qrFail:'QR မဖတ်နိုင်ပါ။ ထပ်ရိုက်ပါ။',elapsed:'စောင့်ချိန်',h:'နာရီ',noOpen:'မပြီးသေးသည် မရှိပါ။',empty:'အချက်အလက် မရှိပါ။',offline:'ဆာဗာနှင့် မချိတ်ဆက်နိုင်ပါ။',photoLoad:'ဓာတ်ပုံ ဖွင့်နေသည်',photoFail:'ဓာတ်ပုံ မရှိ',confirmStart:'ပြင်ဆင်မှု စတင်ပြီ။',chooseType:'— ရွေးပါ —',noType:'(မထည့်)'}
+    addPhoto:'＋ ဓာတ်ပုံ',startRepair:'ပြင်ဆင်မှု စတင်',doneRepair:'ပြင်ဆင်မှု ရလဒ် ထည့်',share:'KakaoTalk ဖြင့် မျှဝေ',reportedAt:'အစီရင်ခံချိန်',reporter:'အစီရင်ခံသူ',status:'အခြေအနေ',stopMin:'ရပ်ချိန်',repMin:'ပြင်ချိန်',min:'မိနစ်',none:'—',saved:'သိမ်းပြီးပါပြီ။',saving:'သိမ်းနေသည်…',loading:'ဖွင့်နေသည်…',needEq:'စက်ကို ရွေးပါ။',reqMiss:'မဖြစ်မနေ ထည့်ရန်: ',scanHint:'QR ကို လေးထောင့်ထဲ ပြည့်အောင် ထားပြီး ငြိမ်ငြိမ်ကိုင်ပါ။',scanSlow:'မဖတ်နိုင်ပါက နီးနီး/ဝေးဝေး ရွှေ့ပါ သို့မဟုတ် ဓာတ်ပုံခလုတ်ကို နှိပ်ပါ။',noCam:'ကင်မရာ မဖွင့်နိုင်ပါ။ အောက်ခလုတ်ဖြင့် ဓာတ်ပုံရိုက်ပါ။',notFound:'စက် မတွေ့ပါ: ',qrFail:'QR မဖတ်နိုင်ပါ။ ထပ်ရိုက်ပါ။',elapsed:'စောင့်ချိန်',h:'နာရီ',noOpen:'မပြီးသေးသည် မရှိပါ။',empty:'အချက်အလက် မရှိပါ။',offline:'ဆာဗာနှင့် မချိတ်ဆက်နိုင်ပါ။',photoLoad:'ဓာတ်ပုံ ဖွင့်နေသည်',photoFail:'ဓာတ်ပုံ မရှိ',confirmStart:'ပြင်ဆင်မှု စတင်ပြီ။',chooseType:'— ရွေးပါ —',noType:'(မထည့်)'}
 };
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let LANG = store.get('dsc_lang') || 'KO';
@@ -376,37 +376,64 @@ function codeFromQR(raw) {
   m = s.trim().match(/^[A-Za-z]{1,5}-?[A-Za-z0-9-]{1,12}$/);
   return m ? m[0] : '';
 }
-let scanStream = null, scanTimer = null, detector = null;
+let scanStream = null, scanTimer = null, detector = null, scanT0 = 0;
 async function loadJsQR() {
   if (window.jsQR) return;
   await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 }
-async function decodeFrom(src) {
-  if (detector) { try { const r = await detector.detect(src); if (r[0]) return r[0].rawValue; } catch (e) {} }
-  await loadJsQR();
-  const c = document.createElement('canvas'), w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
-  const k = Math.min(1, 1000 / Math.max(w, h)); c.width = w * k; c.height = h * k;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, c.width, c.height);
-  const d = g.getImageData(0, 0, c.width, c.height), r = window.jsQR(d.data, c.width, c.height);
-  return r ? r.data : '';
+// 원본 해상도에서 가운데 영역을 잘라 여러 크기로 시도 (촘촘한 기존 AppSheet QR 대응)
+function cropCanvas(src, frac, maxSide) {
+  const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+  const side = Math.min(w, h) * frac, sx = (w - side) / 2, sy = (h - side) / 2;
+  const out = Math.min(maxSide, side), c = document.createElement('canvas');
+  c.width = c.height = Math.round(out);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingEnabled = false;
+  g.drawImage(src, sx, sy, side, side, 0, 0, c.width, c.height);
+  return c;
+}
+async function tryDecode(c) {
+  if (detector) { try { const r = await detector.detect(c); if (r[0] && r[0].rawValue) return r[0].rawValue; } catch (e) {} }
+  if (window.jsQR) {
+    const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height);
+    const r = window.jsQR(d.data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
+    if (r && r.data) return r.data;
+  }
+  return '';
+}
+async function decodeFrom(src, thorough) {
+  const plans = thorough ? [[1, 2000], [0.7, 1600], [0.5, 1400], [0.35, 1200], [1, 1000]] : [[0.7, 1200], [0.5, 1000]];
+  for (const [f, m] of plans) { const r = await tryDecode(cropCanvas(src, f, m)); if (r) return r; }
+  return '';
 }
 function onQR(raw) {
   const code = codeFromQR(raw);
-  if (code && setEq(code)) { closeScan(); return true; }
+  if (code && setEq(code)) { if (navigator.vibrate) navigator.vibrate(80); closeScan(); return true; }
   $('#scanMsg').textContent = code ? t('notFound') + code : t('qrFail');
   return false;
 }
 $('#scanBtn').addEventListener('click', async () => {
   $('#mScan').classList.add('on'); $('#scanMsg').textContent = t('scanHint');
-  try { if ('BarcodeDetector' in window) detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+  try { if ('BarcodeDetector' in window) { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) detector = new BarcodeDetector({ formats: ['qr_code'] }); } } catch (e) { detector = null; }
+  loadJsQR().catch(() => {});
   try {
-    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    scanStream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    const track = scanStream.getVideoTracks()[0];
+    try { const cap = track.getCapabilities ? track.getCapabilities() : {};
+      const adv = {};
+      if (cap.focusMode && cap.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+      if (cap.zoom) adv.zoom = Math.min(cap.zoom.max, Math.max(cap.zoom.min, 1.5));
+      if (Object.keys(adv).length) await track.applyConstraints({ advanced: [adv] });
+    } catch (e) {}
     const v = $('#scanVid'); v.srcObject = scanStream; await v.play();
-    let busy = false;
+    let busy = false; scanT0 = Date.now();
     scanTimer = setInterval(async () => {
       if (busy || !v.videoWidth) return; busy = true;
-      try { const raw = await decodeFrom(v); if (raw) onQR(raw); } catch (e) {} finally { busy = false; }
-    }, 350);
+      try { const raw = await decodeFrom(v, false); if (raw) onQR(raw);
+        else if (Date.now() - scanT0 > 8000) $('#scanMsg').textContent = t('scanSlow'); }
+      catch (e) {} finally { busy = false; }
+    }, 250);
   } catch (e) { $('#scanMsg').textContent = t('noCam'); }
 });
 function closeScan() {
@@ -417,9 +444,13 @@ function closeScan() {
 $('#scanClose').addEventListener('click', closeScan);
 $('#scanFile').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
-  const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
-  try { const raw = await decodeFrom(img); if (!raw || !onQR(raw)) $('#scanMsg').textContent = t('qrFail'); }
-  catch (err) { $('#scanMsg').textContent = t('qrFail'); }
+  $('#scanMsg').innerHTML = `<span class="spin"></span> ${t('loading')}`;
+  try {
+    await loadJsQR().catch(() => {});
+    const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
+    const raw = await decodeFrom(img, true);
+    if (!raw || !onQR(raw)) $('#scanMsg').textContent = t('qrFail');
+  } catch (err) { $('#scanMsg').textContent = t('qrFail'); }
   e.target.value = '';
 });
 
