@@ -21,17 +21,15 @@ a{color:#fff;display:inline-block;margin-top:18px;padding:12px 22px;border:2px s
 <body>
 <div>
 <b>DSC</b>
-<p id="m">설비고장신고 앱을 여는 중입니다…</p>
+<p id="m">DSC 설비고장 앱을 여는 중입니다…</p>
 <a id="go" href="#">앱에서 열기</a>
 </div>
 <script>
 {
-  const APP = 'd760cbc9-43c5-4495-b73d-546a85fad1e8';
-  const NAME = 'DSC설비고장신고-49328771';
+  // 카톡 링크 → 새 앱(Apps Script)의 해당 신고 건 상세 화면
   const id = new URLSearchParams(location.search).get('id') || '';
-  let url = 'https://www.appsheet.com/start/' + APP + '#appName=' + encodeURIComponent(NAME);
-  if (/^[A-Za-z0-9_-]{1,40}$/.test(id)) url += '&view=' + encodeURIComponent('고장이력_Detail') + '&row=' + encodeURIComponent(id);
-  else url += '&view=' + encodeURIComponent('고장이력');
+  let url = 'https://sanghyup50.github.io/dsc-share/app/';
+  if (/^[A-Za-z0-9_-]{1,40}$/.test(id)) url += '?id=' + encodeURIComponent(id);
   document.getElementById('go').href = url;
   location.replace(url);
 }
