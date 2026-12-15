@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#C8102E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>DSC 설비고장</title>
+<style>
+:root{--red:#C8102E;--red2:#A00D25;--ink:#1C1F26;--mute:#5A5F67;--bg:#F4F2EE;--line:#DDD9D2;--ok:#1E7B4A;--warn:#B26A00;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+header b{font-size:20px;letter-spacing:1px}
+header .sp{flex:1}
+header .who{font-size:14px;opacity:.95}
+header button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:8px;padding:4px 10px;font-size:13px}
+main{max-width:720px;margin:0 auto;padding:12px 12px 96px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 4px 12px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:20px;line-height:1}
+nav button.on{color:var(--red);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:4px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+label.f em{color:var(--red);font-style:normal}
+input[type=text],input[type=password],input[type=search],input[type=datetime-local],input[type=date],input[type=number],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;min-height:48px}
+textarea{min-height:88px;resize:vertical}
+.btn{display:block;width:100%;border:0;border-radius:12px;min-height:52px;font-weight:700;font-size:17px;margin-top:14px;background:var(--red);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.yel{background:#FEE500;color:#191919}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;min-height:48px;font-weight:700}
+.seg button.on{background:var(--red);color:#fff}
+.qr{display:flex;gap:8px;align-items:stretch}
+.qr .btn{margin:0;flex:0 0 auto;width:auto;padding:0 16px;font-size:16px}
+.eqbox{margin-top:8px;padding:10px 12px;border-radius:10px;background:#FBEFF1;border:1px solid #F0C8CF;display:none}
+.eqbox b{color:var(--red2)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{position:relative;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:13px;color:var(--mute);text-align:center}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph input{position:absolute;inset:0;opacity:0}
+.ph .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:26px;height:26px;line-height:26px;padding:0}
+.msg{min-height:22px;margin:10px 0 0;font-size:14px;color:var(--red);white-space:pre-wrap}
+.msg.ok{color:var(--ok)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.item.s-대기{border-left-color:var(--red)}
+.item.s-수리중{border-left-color:var(--warn)}
+.item.s-완료{border-left-color:var(--ok)}
+.item .t{display:flex;gap:8px;align-items:baseline}
+.item .t b{font-size:16px}
+.item .t span{margin-left:auto;font-size:12px;color:var(--mute);white-space:nowrap}
+.item .d{font-size:14px;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff;background:var(--mute)}
+.pill.s-대기{background:var(--red)}.pill.s-수리중{background:var(--warn)}.pill.s-완료{background:var(--ok)}
+.pill.stop{background:#000}
+.late{color:var(--red);font-weight:700}
+dl{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;margin:0;font-size:15px}
+dt{color:var(--mute)}
+dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.gal div{aspect-ratio:1;background:#eee;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px}
+.gal img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .l{font-size:12px;color:var(--mute)}
+.kpi .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi.red .v{color:var(--red)}
+.bar{display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar .tr{height:16px;background:#EEE;border-radius:4px;overflow:hidden}
+.bar .fi{height:16px;background:var(--red)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+th{color:var(--mute);font-weight:500;font-size:12px}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}
+.sheet .hd{display:flex;align-items:center;margin-bottom:6px}
+.sheet .hd h2{margin:0;flex:1}
+.sheet .hd button{border:0;background:none;font-size:26px;line-height:1;padding:4px 8px}
+#scanBox{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:1}
+#scanBox video{width:100%;height:100%;object-fit:cover}
+#scanBox .frame{position:absolute;inset:18%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#zoom{position:fixed;inset:0;z-index:30;background:#000;display:none;align-items:center;justify-content:center}
+#zoom img{max-width:100%;max-height:100%}
+.lang{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.lang button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-weight:700}
+.lang button.on{border-color:var(--red);color:var(--red)}
+.hide{display:none!important}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(0,0,0,.15);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <b>DSC</b><span data-t="app">설비고장 신고</span><span class="sp"></span>
+  <span class="who" id="who"></span><button id="logout" class="hide" data-t="logout">로그아웃</button>
+</header>
+
+<main>
+  <!-- 로그인 -->
+  <section id="v-login" class="hide">
+    <div class="card">
+      <h2 data-t="login">로그인</h2>
+      <label class="f" data-t="name">이름</label>
+      <select id="lgName"><option value="">…</option></select>
+      <label class="f">PIN</label>
+      <input id="lgPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+      <button class="btn" id="lgBtn" data-t="loginBtn">로그인</button>
+      <p class="msg" id="lgMsg"></p>
+      <div class="lang" id="langs"></div>
+      <p class="note" data-t="pinNote">PIN은 관리자에게 받으세요.</p>
+    </div>
+  </section>
+
+  <!-- 신고 -->
+  <section id="v-new" class="hide">
+    <div class="card">
+      <h2 data-t="newTitle">설비고장 신고</h2>
+      <label class="f"><span data-t="equip">설비</span> <em>*</em></label>
+      <div class="qr">
+        <input id="eqSearch" type="search" list="eqList" autocomplete="off" data-tp="eqPh" placeholder="설비코드 또는 이름 검색">
+        <button class="btn" id="scanBtn" type="button">QR</button>
+      </div>
+      <datalist id="eqList"></datalist>
+      <div class="eqbox" id="eqBox"></div>
+      <label class="f"><span data-t="type">고장유형</span> <em>*</em></label>
+      <select id="nType"></select>
+      <label class="f" data-t="stop">라인정지</label>
+      <div class="seg" id="nStop"><button type="button" data-v="Y">Y</button><button type="button" data-v="N" class="on">N</button></div>
+      <label class="f"><span data-t="symptom">고장현상</span> <em>*</em></label>
+      <textarea id="nSym" data-tp="symPh" placeholder="예) 사출 실린더 오일 누유 (5자 이상)"></textarea>
+      <label class="f"><span data-t="photos">사진</span> <em>*</em> <small style="font-weight:400;color:var(--mute)" data-t="photoNote">1장 필수, 최대 3장</small></label>
+      <div class="photos" id="nPhotos"></div>
+      <button class="btn" id="nSave" data-t="save">저장</button>
+      <p class="msg" id="nMsg"></p>
+    </div>
+  </section>
+
+  <!-- 이력 -->
+  <section id="v-list" class="hide">
+    <div class="tabs" id="lsTabs">
+      <button data-v="open" class="on" data-t="open">미처리</button>
+      <button data-v="all" data-t="all">전체</button>
+    </div>
+    <input id="lsSearch" type="search" data-tp="searchPh" placeholder="설비·내용·신고자 검색" style="margin-bottom:10px">
+    <div id="lsBody"></div>
+  </section>
+
+  <!-- 상세 -->
+  <section id="v-detail" class="hide">
+    <button class="btn sec" id="dBack" style="margin:0 0 12px" data-t="back">← 목록</button>
+    <div class="card" id="dBody"></div>
+    <div id="dActs"></div>
+  </section>
+
+  <!-- 대시보드 -->
+  <section id="v-dash" class="hide">
+    <div class="kpis">
+      <div class="kpi"><div class="l" data-t="kTotal">신고 (전체)</div><div class="v" id="kTotal">—</div></div>
+      <div class="kpi red"><div class="l" data-t="kOpen">미처리</div><div class="v" id="kOpen">—</div></div>
+      <div class="kpi red"><div class="l" data-t="kStop">라인정지 미처리</div><div class="v" id="kStop">—</div></div>
+      <div class="kpi"><div class="l" data-t="kMttr">평균 수리시간(분)</div><div class="v" id="kMttr">—</div></div>
+    </div>
+    <div class="card"><h3 data-t="dOpen">미처리 (경과시간 긴 순)</h3><div id="dOpen"></div></div>
+    <div class="card"><h3 data-t="dType">고장유형별 건수</h3><div id="dType"></div></div>
+    <div class="card"><h3 data-t="dEq">설비별 건수 (상위 10)</h3><div id="dEq"></div></div>
+    <div class="card"><h3 data-t="dMonth">월별 신고 건수</h3><div id="dMonth"></div></div>
+  </section>
+</main>
+
+<nav id="nav" class="hide">
+  <button data-v="new" class="on"><i>＋</i><span data-t="navNew">신고</span></button>
+  <button data-v="list"><i>☰</i><span data-t="navList">이력</span></button>
+  <button data-v="dash"><i>▥</i><span data-t="navDash">대시보드</span></button>
+</nav>
+
+<!-- QR 스캔 -->
+<div class="modal" id="mScan"><div class="sheet">
+  <div class="hd"><h2 data-t="scanTitle">설비 QR 스캔</h2><button id="scanClose" aria-label="닫기">×</button></div>
+  <div id="scanBox"><video id="scanVid" playsinline muted></video><div class="frame"></div></div>
+  <p class="msg" id="scanMsg"></p>
+  <label class="btn sec" style="display:flex;align-items:center;justify-content:center"><span data-t="scanPhoto">사진으로 찍어서 인식</span><input id="scanFile" type="file" accept="image/*" capture="environment" hidden></label>
+</div></div>
+
+<!-- 수리 입력 -->
+<div class="modal" id="mRep"><div class="sheet">
+  <div class="hd"><h2 id="rTitle" data-t="repTitle">수리 결과 입력</h2><button id="rClose" aria-label="닫기">×</button></div>
+  <label class="f"><span data-t="tech">수리담당</span> <em>*</em></label><select id="rTech"></select>
+  <div class="row">
+    <div><label class="f" data-t="startAt">수리 시작</label><input id="rStart" type="datetime-local"></div>
+    <div><label class="f"><span data-t="endAt">완료 일시</span> <em>*</em></label><input id="rEnd" type="datetime-local"></div>
+  </div>
+  <label class="f"><span data-t="cause">원인</span> <em>*</em></label><textarea id="rCause"></textarea>
+  <label class="f" data-t="action">조치내용</label><select id="rAct"></select>
+  <label class="f" data-t="parts">교체부품</label><input id="rParts" type="text">
+  <label class="f" style="display:flex;align-items:center;gap:8px;font-weight:700"><input id="rNoPart" type="checkbox" style="width:22px;height:22px"> <span data-t="noPart">부품 없음 (구매 필요)</span></label>
+  <div id="rNeedBox" class="hide">
+    <label class="f" data-t="needPart">필요부품</label><input id="rNeed" type="text">
+    <label class="f" data-t="buyDate">구매 예정일</label><input id="rBuy" type="date">
+  </div>
+  <label class="f" data-t="manual">수리·정지 시간 직접 입력 (비우면 자동 계산)</label>
+  <div class="row">
+    <div><input id="rRepH" type="number" min="0" inputmode="numeric" data-tp="repH" placeholder="수리 시간"></div>
+    <div><input id="rRepM" type="number" min="0" max="59" inputmode="numeric" data-tp="repM" placeholder="수리 분"></div>
+  </div>
+  <div class="row" id="rStopRow" style="margin-top:8px">
+    <div><input id="rStopH" type="number" min="0" inputmode="numeric" data-tp="stopH" placeholder="정지 시간"></div>
+    <div><input id="rStopM" type="number" min="0" max="59" inputmode="numeric" data-tp="stopM" placeholder="정지 분"></div>
+  </div>
+  <label class="f" data-t="check">점검포인트</label><input id="rCheck" type="text">
+  <label class="f" data-t="prevent">재발방지대책</label><textarea id="rPrev"></textarea>
+  <label class="f" data-t="after">조치 후 사진</label>
+  <div class="photos" id="rPhoto"></div>
+  <button class="btn ok" id="rSave" data-t="saveDone">수리 완료 저장</button>
+  <p class="msg" id="rMsg"></p>
+</div></div>
+
+<div id="zoom"><img alt=""></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/__DEPLOY_ID__/exec';
+const SHARE = 'https://sanghyup50.github.io/dsc-share/';
+
+/* ---------- 다국어 ---------- */
+const T = {
+  KO: {app:'설비고장 신고',logout:'로그아웃',login:'로그인',name:'이름',loginBtn:'로그인',pinNote:'PIN은 관리자에게 받으세요.',newTitle:'설비고장 신고',equip:'설비',eqPh:'설비코드 또는 이름 검색',type:'고장유형',stop:'라인정지',symptom:'고장현상',symPh:'예) 사출 실린더 오일 누유 (5자 이상)',photos:'사진',photoNote:'1장 필수, 최대 3장',save:'저장',open:'미처리',all:'전체',searchPh:'설비·내용·신고자 검색',back:'← 목록',kTotal:'신고 (전체)',kOpen:'미처리',kStop:'라인정지 미처리',kMttr:'평균 수리시간(분)',dOpen:'미처리 (경과시간 긴 순)',dType:'고장유형별 건수',dEq:'설비별 건수 (상위 10)',dMonth:'월별 신고 건수',navNew:'신고',navList:'이력',navDash:'대시보드',scanTitle:'설비 QR 스캔',scanPhoto:'사진으로 찍어서 인식',repTitle:'수리 결과 입력',tech:'수리담당',startAt:'수리 시작',endAt:'완료 일시',cause:'원인',action:'조치내용',parts:'교체부품',noPart:'부품 없음 (구매 필요)',needPart:'필요부품',buyDate:'구매 예정일',manual:'수리·정지 시간 직접 입력 (비우면 자동 계산)',repH:'수리 시간',repM:'수리 분',stopH:'정지 시간',stopM:'정지 분',check:'점검포인트',prevent:'재발방지대책',after:'조치 후 사진',saveDone:'수리 완료 저장',
+    addPhoto:'＋ 사진',startRepair:'수리 시작',doneRepair:'수리 완료 입력',share:'카톡 공유',reportedAt:'신고일시',reporter:'신고자',status:'상태',stopMin:'정지시간',repMin:'수리시간',min:'분',none:'해당 없음',saved:'저장했습니다.',saving:'저장 중…',loading:'불러오는 중…',needEq:'설비를 선택하세요.',reqMiss:'필수 입력: ',scanHint:'QR을 네모 안에 맞추세요.',noCam:'카메라를 열 수 없습니다. 아래 버튼으로 사진을 찍어 주세요.',notFound:'설비를 찾지 못했습니다: ',qrFail:'QR을 읽지 못했습니다. 다시 찍어 주세요.',elapsed:'경과',h:'시간',noOpen:'미처리 신고가 없습니다.',empty:'자료가 없습니다.',offline:'서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.',photoLoad:'사진 불러오는 중',photoFail:'사진 없음',confirmStart:'수리를 시작합니다.',chooseType:'— 선택 —'},
+  EN: {app:'Breakdown report',logout:'Log out',login:'Sign in',name:'Name',loginBtn:'Sign in',pinNote:'Ask your manager for a PIN.',newTitle:'Report a breakdown',equip:'Equipment',eqPh:'Search code or name',type:'Failure type',stop:'Line stopped?',symptom:'Symptom',symPh:'e.g. injection cylinder oil leak (5+ chars)',photos:'Photos',photoNote:'1 required, up to 3',save:'Save',open:'Open',all:'All',searchPh:'Search equipment, text, reporter',back:'← List',kTotal:'Reports (all)',kOpen:'Open',kStop:'Open with line stop',kMttr:'Avg repair (min)',dOpen:'Open (longest waiting first)',dType:'By failure type',dEq:'By equipment (top 10)',dMonth:'Reports by month',navNew:'Report',navList:'History',navDash:'Dashboard',scanTitle:'Scan equipment QR',scanPhoto:'Take a photo of the QR',repTitle:'Repair result',tech:'Repaired by',startAt:'Repair start',endAt:'Completed at',cause:'Cause',action:'Action taken',parts:'Replaced parts',noPart:'No part in stock (order needed)',needPart:'Part needed',buyDate:'Purchase date',manual:'Enter times manually (blank = automatic)',repH:'Repair hours',repM:'Repair min',stopH:'Stop hours',stopM:'Stop min',check:'Check point',prevent:'Prevention',after:'Photo after repair',saveDone:'Save as completed',
+    addPhoto:'＋ Photo',startRepair:'Start repair',doneRepair:'Enter repair result',share:'Share to KakaoTalk',reportedAt:'Reported',reporter:'Reporter',status:'Status',stopMin:'Stop time',repMin:'Repair time',min:'min',none:'—',saved:'Saved.',saving:'Saving…',loading:'Loading…',needEq:'Choose the equipment.',reqMiss:'Required: ',scanHint:'Fit the QR inside the square.',noCam:'Camera unavailable. Use the button below to take a photo.',notFound:'Equipment not found: ',qrFail:'Could not read the QR. Try again.',elapsed:'Waiting',h:'h',noOpen:'No open reports.',empty:'No data.',offline:'Cannot reach the server. Try again shortly.',photoLoad:'Loading photo',photoFail:'No photo',confirmStart:'Repair started.',chooseType:'— Select —'},
+  MY: {app:'စက်ချို့ယွင်းမှု အစီရင်ခံ',logout:'ထွက်မည်',login:'ဝင်မည်',name:'အမည်',loginBtn:'ဝင်မည်',pinNote:'PIN ကို မန်နေဂျာထံ တောင်းပါ။',newTitle:'စက်ချို့ယွင်းမှု အစီရင်ခံ',equip:'စက်',eqPh:'စက်ကုဒ် သို့ အမည် ရှာပါ',type:'ချို့ယွင်းမှု အမျိုးအစား',stop:'လိုင်းရပ်ပါသလား',symptom:'ဖြစ်ပုံ',symPh:'ဥပမာ - ဆလင်ဒါ ဆီယို',photos:'ဓာတ်ပုံ',photoNote:'၁ ပုံ မဖြစ်မနေ၊ အများဆုံး ၃ ပုံ',save:'သိမ်းမည်',open:'မပြီးသေး',all:'အားလုံး',searchPh:'ရှာပါ',back:'← စာရင်း',kTotal:'အစီရင်ခံ (အားလုံး)',kOpen:'မပြီးသေး',kStop:'လိုင်းရပ် မပြီးသေး',kMttr:'ပြင်ချိန် ပျမ်းမျှ (မိနစ်)',dOpen:'မပြီးသေး',dType:'အမျိုးအစားအလိုက်',dEq:'စက်အလိုက် (ထိပ်ဆုံး ၁၀)',dMonth:'လအလိုက်',navNew:'အစီရင်ခံ',navList:'မှတ်တမ်း',navDash:'ဒက်ရှ်ဘုတ်',scanTitle:'စက် QR စကင်ဖတ်',scanPhoto:'QR ကို ဓာတ်ပုံရိုက်ပါ',repTitle:'ပြင်ဆင်မှု ရလဒ်',tech:'ပြင်သူ',startAt:'စတင်ချိန်',endAt:'ပြီးချိန်',cause:'အကြောင်းရင်း',action:'ဆောင်ရွက်ချက်',parts:'လဲလှယ်သော အစိတ်အပိုင်း',noPart:'အစိတ်အပိုင်း မရှိ (ဝယ်ရန်)',needPart:'လိုအပ်သော အစိတ်အပိုင်း',buyDate:'ဝယ်မည့်ရက်',manual:'အချိန် ကိုယ်တိုင်ထည့် (ကွက်လပ် = အလိုအလျောက်)',repH:'ပြင်ချိန် နာရီ',repM:'ပြင်ချိန် မိနစ်',stopH:'ရပ်ချိန် နာရီ',stopM:'ရပ်ချိန် မိနစ်',check:'စစ်ဆေးရန်',prevent:'ထပ်မဖြစ်စေရန်',after:'ပြင်ပြီး ဓာတ်ပုံ',saveDone:'ပြီးဆုံးကြောင်း သိမ်းမည်',
+    addPhoto:'＋ ဓာတ်ပုံ',startRepair:'ပြင်ဆင်မှု စတင်',doneRepair:'ပြင်ဆင်မှု ရလဒ် ထည့်',share:'KakaoTalk ဖြင့် မျှဝေ',reportedAt:'အစီရင်ခံချိန်',reporter:'အစီရင်ခံသူ',status:'အခြေအနေ',stopMin:'ရပ်ချိန်',repMin:'ပြင်ချိန်',min:'မိနစ်',none:'—',saved:'သိမ်းပြီးပါပြီ။',saving:'သိမ်းနေသည်…',loading:'ဖွင့်နေသည်…',needEq:'စက်ကို ရွေးပါ။',reqMiss:'မဖြစ်မနေ ထည့်ရန်: ',scanHint:'QR ကို လေးထောင့်ထဲ ထားပါ။',noCam:'ကင်မရာ မဖွင့်နိုင်ပါ။ အောက်ခလုတ်ဖြင့် ဓာတ်ပုံရိုက်ပါ။',notFound:'စက် မတွေ့ပါ: ',qrFail:'QR မဖတ်နိုင်ပါ။ ထပ်ရိုက်ပါ။',elapsed:'စောင့်ချိန်',h:'နာရီ',noOpen:'မပြီးသေးသည် မရှိပါ။',empty:'အချက်အလက် မရှိပါ။',offline:'ဆာဗာနှင့် မချိတ်ဆက်နိုင်ပါ။',photoLoad:'ဓာတ်ပုံ ဖွင့်နေသည်',photoFail:'ဓာတ်ပုံ မရှိ',confirmStart:'ပြင်ဆင်မှု စတင်ပြီ။',chooseType:'— ရွေးပါ —'}
+};
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let LANG = store.get('dsc_lang') || 'KO';
+const t = k => (T[LANG] && T[LANG][k]) || T.KO[k] || k;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function applyLang() {
+  document.documentElement.lang = LANG === 'EN' ? 'en' : LANG === 'MY' ? 'my' : 'ko';
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+  $('#langs').innerHTML = ['KO','EN','MY'].map(l => `<button type="button" data-l="${l}" class="${l===LANG?'on':''}">${{KO:'한국어',EN:'English',MY:'မြန်မာ'}[l]}</button>`).join('');
+}
+$('#langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; LANG = b.dataset.l; store.set('dsc_lang', LANG); applyLang(); if (META) fillMeta(); });
+
+/* ---------- 서버 호출 ---------- */
+let TOKEN = store.get('dsc_token') || '', ME = null, META = null;
+try { ME = JSON.parse(store.get('dsc_me') || 'null'); } catch (e) {}
+async function api(action, payload = {}, tries = 2) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: TOKEN }, payload)) });
+      const j = await r.json();
+      if (j.error === 'AUTH') { logout(); throw new Error(j.message || t('login')); }
+      return j;
+    } catch (e) {
+      if (e.message && !/fetch|network|Failed|JSON/i.test(e.message)) throw e;
+      if (i === tries - 1) throw new Error(t('offline'));
+      await new Promise(r => setTimeout(r, 1500));
+    }
+  }
+}
+
+/* ---------- 화면 전환 ---------- */
+const VIEWS = ['login','new','list','detail','dash'];
+function show(v) {
+  VIEWS.forEach(x => $('#v-' + x).classList.toggle('hide', x !== v));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'detail' && b.dataset.v === 'list')));
+  $('#nav').classList.toggle('hide', v === 'login');
+  window.scrollTo(0, 0);
+  if (v === 'list') loadList();
+  if (v === 'dash') loadDash();
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+
+/* ---------- 로그인 ---------- */
+async function initLogin() {
+  show('login');
+  try {
+    const j = await api('users');
+    $('#lgName').innerHTML = `<option value="">—</option>` + (j.users || []).map(n => `<option>${esc(n)}</option>`).join('');
+    const last = store.get('dsc_last');
+    if (last) $('#lgName').value = last;
+  } catch (e) { $('#lgMsg').textContent = e.message; }
+}
+$('#lgBtn').addEventListener('click', async () => {
+  const name = $('#lgName').value, pin = $('#lgPin').value.trim();
+  if (!name || !pin) { $('#lgMsg').textContent = t('reqMiss') + t('name') + ', PIN'; return; }
+  $('#lgBtn').disabled = true; $('#lgMsg').textContent = '';
+  try {
+    const j = await api('login', { name, pin });
+    if (!j.ok) { $('#lgMsg').textContent = j.error; return; }
+    TOKEN = j.token; ME = { name: j.name, role: j.role };
+    store.set('dsc_token', TOKEN); store.set('dsc_me', JSON.stringify(ME)); store.set('dsc_last', name);
+    $('#lgPin').value = '';
+    await start();
+  } catch (e) { $('#lgMsg').textContent = e.message; }
+  finally { $('#lgBtn').disabled = false; }
+});
+$('#lgPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lgBtn').click(); });
+function logout() {
+  TOKEN = ''; ME = null; store.del('dsc_token'); store.del('dsc_me');
+  $('#who').textContent = ''; $('#logout').classList.add('hide');
+  initLogin();
+}
+$('#logout').addEventListener('click', logout);
+
+/* ---------- 기준정보 ---------- */
+const typeName = c => { const x = META && META.types.find(y => y.code === c); return x ? (x[LANG.toLowerCase()] || x.ko) : (c || '—'); };
+const typeKo = c => { const x = META && META.types.find(y => y.code === c); return x ? x.ko : (c || '미입력'); };
+const actName = c => { const x = META && META.actions.find(y => y.code === c); return x ? (x[LANG.toLowerCase()] || x.ko) : (c || ''); };
+const actKo = c => { const x = META && META.actions.find(y => y.code === c); return x ? x.ko : (c || ''); };
+const eqOf = c => META && META.equipment.find(e => e.code.toUpperCase() === String(c || '').toUpperCase());
+function fillMeta() {
+  $('#eqList').innerHTML = META.equipment.filter(e => e.use !== '미사용').map(e => `<option value="${esc(e.code)}">${esc(e.name)} · ${esc(e.group)}</option>`).join('');
+  const tsel = $('#nType'), cur = tsel.value;
+  tsel.innerHTML = `<option value="">${t('chooseType')}</option>` + META.types.map(x => `<option value="${esc(x.code)}">${esc(x[LANG.toLowerCase()] || x.ko)}</option>`).join('');
+  tsel.value = cur;
+  $('#rAct').innerHTML = `<option value=""></option>` + META.actions.map(x => `<option value="${esc(x.code)}">${esc(x[LANG.toLowerCase()] || x.ko)}</option>`).join('');
+  $('#rTech').innerHTML = META.users.map(u => `<option>${esc(u.name)}</option>`).join('');
+}
+async function start() {
+  $('#who').textContent = ME ? ME.name : '';
+  $('#logout').classList.remove('hide');
+  show('new');
+  try {
+    const j = await api('meta');
+    if (!j.ok) throw new Error(j.error);
+    META = j; fillMeta();
+  } catch (e) { $('#nMsg').textContent = e.message; }
+  const q = new URLSearchParams(location.search);
+  if (q.get('eq')) setEq(q.get('eq'));
+  if (q.get('id')) openDetail(q.get('id'));
+}
+
+/* ---------- 설비 선택·QR ---------- */
+let EQ = '';
+function setEq(code) {
+  const e = eqOf(code);
+  const box = $('#eqBox');
+  if (!e) { EQ = ''; box.style.display = code ? 'block' : 'none'; box.innerHTML = code ? `<span class="late">${t('notFound')}${esc(code)}</span>` : ''; return false; }
+  EQ = e.code; $('#eqSearch').value = e.code;
+  box.style.display = 'block';
+  box.innerHTML = `<b>${esc(e.code)}</b> · ${esc(e.name)} <span style="color:var(--mute)">(${esc(e.group)}${e.grade ? ' · ' + esc(e.grade) + '등급' : ''})</span>`;
+  return true;
+}
+$('#eqSearch').addEventListener('change', () => {
+  const v = $('#eqSearch').value.trim();
+  if (!v) return setEq('');
+  if (setEq(v)) return;
+  const hit = META && META.equipment.find(e => e.name.replace(/\s/g, '').toUpperCase().includes(v.replace(/\s/g, '').toUpperCase()));
+  if (hit) setEq(hit.code); else setEq(v);
+});
+// 기존 AppSheet QR(…defaults={"설비코드":"IN-B02"}), 새 라벨(?eq=IN-B02), 코드만 있는 QR 모두 인식
+function codeFromQR(raw) {
+  let s = String(raw || '');
+  for (let i = 0; i < 3; i++) { try { const d = decodeURIComponent(s); if (d === s) break; s = d; } catch (e) { break; } }
+  let m = s.match(/설비코드["']?\s*[:=]\s*["']?([A-Za-z0-9_-]+)/);
+  if (m) return m[1];
+  m = s.match(/[?&#]eq=([A-Za-z0-9_-]+)/);
+  if (m) return m[1];
+  m = s.trim().match(/^[A-Za-z]{1,5}-?[A-Za-z0-9-]{1,12}$/);
+  return m ? m[0] : '';
+}
+let scanStream = null, scanTimer = null, detector = null;
+async function loadJsQR() {
+  if (window.jsQR) return;
+  await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+async function decodeFrom(src) {
+  if (detector) { try { const r = await detector.detect(src); if (r[0]) return r[0].rawValue; } catch (e) {} }
+  await loadJsQR();
+  const c = document.createElement('canvas'), w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+  const k = Math.min(1, 1000 / Math.max(w, h)); c.width = w * k; c.height = h * k;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height), r = window.jsQR(d.data, c.width, c.height);
+  return r ? r.data : '';
+}
+function onQR(raw) {
+  const code = codeFromQR(raw);
+  if (code && setEq(code)) { closeScan(); return true; }
+  $('#scanMsg').textContent = code ? t('notFound') + code : t('qrFail');
+  return false;
+}
+$('#scanBtn').addEventListener('click', async () => {
+  $('#mScan').classList.add('on'); $('#scanMsg').textContent = t('scanHint');
+  try { if ('BarcodeDetector' in window) detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    const v = $('#scanVid'); v.srcObject = scanStream; await v.play();
+    let busy = false;
+    scanTimer = setInterval(async () => {
+      if (busy || !v.videoWidth) return; busy = true;
+      try { const raw = await decodeFrom(v); if (raw) onQR(raw); } catch (e) {} finally { busy = false; }
+    }, 350);
+  } catch (e) { $('#scanMsg').textContent = t('noCam'); }
+});
+function closeScan() {
+  clearInterval(scanTimer); scanTimer = null;
+  if (scanStream) scanStream.getTracks().forEach(x => x.stop()); scanStream = null;
+  $('#mScan').classList.remove('on');
+}
+$('#scanClose').addEventListener('click', closeScan);
+$('#scanFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
+  try { const raw = await decodeFrom(img); if (!raw || !onQR(raw)) $('#scanMsg').textContent = t('qrFail'); }
+  catch (err) { $('#scanMsg').textContent = t('qrFail'); }
+  e.target.value = '';
+});
+
+/* ---------- 사진 ---------- */
+function shrink(file, max = 1280, q = 0.8) {
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = no; img.src = URL.createObjectURL(file);
+  });
+}
+function photoSlots(el, n) {
+  const data = Array(n).fill('');
+  function draw() {
+    el.innerHTML = data.map((d, i) => d
+      ? `<div class="ph"><img src="${d}" alt=""><button class="x" type="button" data-i="${i}">×</button></div>`
+      : `<label class="ph">${t('addPhoto')}<input type="file" accept="image/*" capture="environment" data-i="${i}"></label>`).join('');
+  }
+  el.addEventListener('change', async e => {
+    const i = +e.target.dataset.i, f = e.target.files && e.target.files[0]; if (!f) return;
+    try { data[i] = await shrink(f); } catch (err) {} draw();
+  });
+  el.addEventListener('click', e => { const b = e.target.closest('.x'); if (b) { e.preventDefault(); data[+b.dataset.i] = ''; draw(); } });
+  draw();
+  return { get: () => data.filter(Boolean), reset: () => { data.fill(''); draw(); }, redraw: draw };
+}
+const NP = photoSlots($('#nPhotos'), 3), RP = photoSlots($('#rPhoto'), 1);
+
+/* ---------- 신고 저장 ---------- */
+let STOP = 'N';
+$('#nStop').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; STOP = b.dataset.v; $('#nStop').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#nSave').addEventListener('click', async () => {
+  const miss = [];
+  if (!EQ) miss.push(t('equip'));
+  if (!$('#nType').value) miss.push(t('type'));
+  if ($('#nSym').value.trim().length < 5) miss.push(t('symptom') + ' (5+)');
+  if (!NP.get().length) miss.push(t('photos'));
+  const m = $('#nMsg'); m.className = 'msg';
+  if (miss.length) { m.textContent = t('reqMiss') + miss.join(', '); return; }
+  $('#nSave').disabled = true; m.innerHTML = `<span class="spin"></span> ${t('saving')}`;
+  try {
+    const j = await api('create', { data: { '설비코드': EQ, '고장유형': $('#nType').value, '라인정지': STOP, '고장현상': $('#nSym').value.trim() }, photos: NP.get() }, 1);
+    if (!j.ok) { m.textContent = j.error; return; }
+    m.className = 'msg ok'; m.textContent = t('saved');
+    $('#nSym').value = ''; $('#nType').value = ''; NP.reset(); setEq(''); $('#eqSearch').value = '';
+    STOP = 'N'; $('#nStop').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'N'));
+    CACHE = null;
+    openDetail(j.row['신고ID'], j.row);
+  } catch (e) { m.textContent = e.message; }
+  finally { $('#nSave').disabled = false; }
+});
+
+/* ---------- 이력 ---------- */
+let CACHE = null, SCOPE = 'open';
+const dt = s => { const m = String(s || '').match(/(\d{4})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})\D+(\d{1,2}):(\d{2})/); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : null; };
+const short = s => { const d = dt(s); return d ? `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : (s || ''); };
+const hoursSince = s => { const d = dt(s); return d ? (Date.now() - d) / 36e5 : 0; };
+async function getAll(force) {
+  if (CACHE && !force) return CACHE;
+  const j = await api('list', { scope: 'all', limit: 2000 });
+  if (!j.ok) throw new Error(j.error);
+  CACHE = j.rows; return CACHE;
+}
+async function loadList() {
+  const body = $('#lsBody'); body.innerHTML = `<p class="note"><span class="spin"></span> ${t('loading')}</p>`;
+  try { await getAll(true); drawList(); } catch (e) { body.innerHTML = `<p class="msg">${esc(e.message)}</p>`; }
+}
+function drawList() {
+  const q = $('#lsSearch').value.trim().toLowerCase();
+  let L = (CACHE || []).filter(o => SCOPE === 'all' || o['상태'] !== '완료');
+  if (q) L = L.filter(o => [o['설비코드'], (eqOf(o['설비코드']) || {}).name, o['고장현상'], o['신고자'], o['원인'], typeName(o['고장유형'])].join(' ').toLowerCase().includes(q));
+  $('#lsBody').innerHTML = L.length ? L.map(o => {
+    const e = eqOf(o['설비코드']), h = hoursSince(o['신고일시']), open = o['상태'] !== '완료';
+    return `<button class="item s-${esc(o['상태'])}" data-id="${esc(o['신고ID'])}">
+      <div class="t"><b>${esc(o['설비코드'])}</b> <small>${esc(e ? e.name : '')}</small><span>${esc(short(o['신고일시']))}</span></div>
+      <div class="d"><span class="pill s-${esc(o['상태'])}">${esc(o['상태'])}</span> ${o['라인정지'] === 'Y' ? '<span class="pill stop">STOP</span>' : ''} ${esc(typeName(o['고장유형']))} · ${esc(o['고장현상'] || '')}</div>
+      ${open ? `<div class="d ${h > 24 ? 'late' : ''}">${t('elapsed')} ${h.toFixed(1)}${t('h')} · ${esc(o['신고자'])}</div>` : `<div class="d">${esc(o['수리담당'] || '')} · ${esc(o['원인'] || '')}</div>`}
+    </button>`;
+  }).join('') : `<p class="note">${SCOPE === 'open' ? t('noOpen') : t('empty')}</p>`;
+}
+$('#lsTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SCOPE = b.dataset.v; $('#lsTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawList(); });
+$('#lsSearch').addEventListener('input', drawList);
+$('#lsBody').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) openDetail(b.dataset.id); });
+
+/* ---------- 상세 ---------- */
+let CUR = null;
+const PHC = {};
+async function loadPhoto(ref, holder) {
+  try {
+    if (!PHC[ref]) { const j = await api('photo', { ref }); if (!j.ok) throw new Error(j.error); PHC[ref] = `data:${j.mime};base64,${j.data}`; }
+    holder.innerHTML = `<img src="${PHC[ref]}" alt="">`;
+  } catch (e) { holder.textContent = t('photoFail'); }
+}
+async function openDetail(id, row) {
+  show('detail');
+  $('#dBody').innerHTML = `<p class="note"><span class="spin"></span> ${t('loading')}</p>`; $('#dActs').innerHTML = '';
+  try {
+    if (!row) { const j = await api('get', { id }); if (!j.ok) throw new Error(j.error); row = j.row; }
+    CUR = row; drawDetail();
+  } catch (e) { $('#dBody').innerHTML = `<p class="msg">${esc(e.message)}</p>`; }
+}
+function drawDetail() {
+  const o = CUR, e = eqOf(o['설비코드']), done = o['상태'] === '완료';
+  const f = (k, v) => v ? `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>` : '';
+  $('#dBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="pill s-${esc(o['상태'])}">${esc(o['상태'])}</span>${o['라인정지'] === 'Y' ? '<span class="pill stop">STOP</span>' : ''}<b style="font-size:18px">${esc(o['설비코드'])}</b> ${esc(e ? e.name : '')}</div>
+    <dl>
+      ${f(t('reportedAt'), o['신고일시'])}${f(t('type'), typeName(o['고장유형']))}${f(t('stop'), o['라인정지'])}${f(t('symptom'), o['고장현상'])}${f(t('reporter'), o['신고자'])}
+      ${f(t('startAt'), o['수리시작일시'])}${f(t('tech'), o['수리담당'])}${f(t('endAt'), o['완료일시'])}${f(t('cause'), o['원인'])}${f(t('action'), actName(o['조치내용']))}${f(t('parts'), o['교체부품'])}
+      ${/^(TRUE|Y)$/i.test(o['부품없음']) ? f(t('needPart'), (o['필요부품'] || '') + (o['구매예정일'] ? ' / ' + o['구매예정일'] : '')) : ''}
+      ${done ? f(t('repMin'), (o['수리시간(분)'] || 0) + ' ' + t('min')) + (o['라인정지'] === 'Y' ? f(t('stopMin'), (o['정지시간(분)'] || 0) + ' ' + t('min')) : '') : ''}
+      ${f(t('check'), o['점검포인트'])}${f(t('prevent'), o['재발방지대책'])}
+    </dl>
+    <div class="gal" id="dGal"></div>`;
+  const refs = ['사진1', '사진2', '사진3', '조치후사진'].map(k => o[k]).filter(Boolean);
+  const gal = $('#dGal');
+  refs.forEach(r => { const d = document.createElement('div'); d.innerHTML = `<span class="spin"></span>`; gal.appendChild(d); loadPhoto(r, d); });
+  $('#dActs').innerHTML =
+    (o['상태'] === '대기' ? `<button class="btn sec" id="aStart">${t('startRepair')}</button>` : '') +
+    (!done ? `<button class="btn ok" id="aDone">${t('doneRepair')}</button>` : `<button class="btn sec" id="aDone">${t('repTitle')} ✎</button>`) +
+    `<button class="btn yel" id="aShare">${t('share')}</button><p class="msg" id="aMsg"></p>`;
+  const st = $('#aStart'); if (st) st.onclick = startRepair;
+  $('#aDone').onclick = openRepair;
+  $('#aShare').onclick = shareKakao;
+}
+document.addEventListener('click', e => { const im = e.target.closest('.gal img'); if (im) { $('#zoom img').src = im.src; $('#zoom').style.display = 'flex'; } });
+$('#zoom').addEventListener('click', () => { $('#zoom').style.display = 'none'; });
+$('#dBack').addEventListener('click', () => show('list'));
+async function startRepair() {
+  const m = $('#aMsg'); m.innerHTML = `<span class="spin"></span> ${t('saving')}`;
+  try {
+    const j = await api('update', { id: CUR['신고ID'], data: { '상태': '수리중', '수리담당': ME.name, '수리시작일시': localNow() } }, 1);
+    if (!j.ok) { m.textContent = j.error; return; }
+    CUR = j.row; CACHE = null; drawDetail(); $('#aMsg').className = 'msg ok'; $('#aMsg').textContent = t('confirmStart');
+  } catch (e) { m.textContent = e.message; }
+}
+
+/* ---------- 수리 결과 ---------- */
+const pad = n => String(n).padStart(2, '0');
+const toLocal = d => d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
+const localNow = () => toLocal(new Date());
+function openRepair() {
+  const o = CUR;
+  $('#rTech').value = o['수리담당'] || ME.name;
+  if (!$('#rTech').value && META) { $('#rTech').insertAdjacentHTML('afterbegin', `<option>${esc(ME.name)}</option>`); $('#rTech').value = ME.name; }
+  $('#rStart').value = toLocal(dt(o['수리시작일시'])) || toLocal(dt(o['신고일시']));
+  $('#rEnd').value = toLocal(dt(o['완료일시'])) || localNow();
+  $('#rCause').value = o['원인'] || ''; $('#rAct').value = o['조치내용'] || ''; $('#rParts').value = o['교체부품'] || '';
+  $('#rNoPart').checked = /^(TRUE|Y)$/i.test(o['부품없음']); $('#rNeedBox').classList.toggle('hide', !$('#rNoPart').checked);
+  $('#rNeed').value = o['필요부품'] || ''; $('#rBuy').value = (o['구매예정일'] || '').slice(0, 10).replace(/\./g, '-');
+  const z = v => (+v ? v : '');
+  $('#rRepH').value = z(o['수리_시간']); $('#rRepM').value = z(o['수리_분']); $('#rStopH').value = z(o['정지_시간']); $('#rStopM').value = z(o['정지_분']);
+  $('#rStopRow').classList.toggle('hide', o['라인정지'] !== 'Y');
+  $('#rCheck').value = o['점검포인트'] || ''; $('#rPrev').value = o['재발방지대책'] || '';
+  RP.reset(); $('#rMsg').textContent = '';
+  $('#mRep').classList.add('on');
+}
+$('#rNoPart').addEventListener('change', () => $('#rNeedBox').classList.toggle('hide', !$('#rNoPart').checked));
+$('#rClose').addEventListener('click', () => $('#mRep').classList.remove('on'));
+$('#rSave').addEventListener('click', async () => {
+  const m = $('#rMsg'); m.className = 'msg';
+  const miss = [];
+  if (!$('#rTech').value) miss.push(t('tech'));
+  if (!$('#rEnd').value) miss.push(t('endAt'));
+  if (!$('#rCause').value.trim()) miss.push(t('cause'));
+  if (miss.length) { m.textContent = t('reqMiss') + miss.join(', '); return; }
+  const data = { '상태': '완료', '수리담당': $('#rTech').value, '수리시작일시': $('#rStart').value, '완료일시': $('#rEnd').value,
+    '원인': $('#rCause').value.trim(), '조치내용': $('#rAct').value, '교체부품': $('#rParts').value.trim(),
+    '부품없음': $('#rNoPart').checked ? 'TRUE' : 'FALSE', '필요부품': $('#rNoPart').checked ? $('#rNeed').value.trim() : '', '구매예정일': $('#rNoPart').checked ? $('#rBuy').value : '',
+    '수리_시간': +$('#rRepH').value || 0, '수리_분': +$('#rRepM').value || 0, '정지_시간': +$('#rStopH').value || 0, '정지_분': +$('#rStopM').value || 0,
+    '점검포인트': $('#rCheck').value.trim(), '재발방지대책': $('#rPrev').value.trim() };
+  $('#rSave').disabled = true; m.innerHTML = `<span class="spin"></span> ${t('saving')}`;
+  try {
+    const j = await api('update', { id: CUR['신고ID'], data, afterPhoto: RP.get()[0] || '' }, 1);
+    if (!j.ok) { m.textContent = j.error; return; }
+    CUR = j.row; CACHE = null; $('#mRep').classList.remove('on'); drawDetail();
+    $('#aMsg').className = 'msg ok'; $('#aMsg').textContent = t('saved');
+  } catch (e) { m.textContent = e.message; }
+  finally { $('#rSave').disabled = false; }
+});
+
+/* ---------- 카톡 공유 (보고문은 한국어로 통일) ---------- */
+function reportText(o) {
+  const e = eqOf(o['설비코드']), head = `${o['설비코드']} ${e ? e.name : ''}`.trim();
+  if (o['상태'] !== '완료') return [`[설비고장 신고] ${head}`, `고장: ${typeKo(o['고장유형'])}`, `라인정지: ${o['라인정지']}`,
+    `현상: ${o['고장현상']}`, `신고: ${o['신고자']} ${short(o['신고일시'])}`, `상태: ${o['상태']}${o['수리담당'] ? ' (' + o['수리담당'] + ')' : ''}`].join('\n');
+  const L = [`[설비고장 수리 완료] ${head}`, `고장: ${typeKo(o['고장유형'])} / 현상: ${o['고장현상']}`, `원인: ${o['원인']}`];
+  if (o['조치내용']) L.push(`조치: ${actKo(o['조치내용'])}`);
+  if (o['교체부품']) L.push(`교체부품: ${o['교체부품']}`);
+  if (/^(TRUE|Y)$/i.test(o['부품없음'])) L.push(`필요부품: ${o['필요부품'] || ''}${o['구매예정일'] ? ' (구매예정 ' + o['구매예정일'] + ')' : ''}`);
+  L.push(`수리: ${o['수리담당']} · 완료 ${short(o['완료일시'])} · 수리 ${o['수리시간(분)'] || 0}분${o['라인정지'] === 'Y' ? ' · 정지 ' + (o['정지시간(분)'] || 0) + '분' : ''}`);
+  if (o['재발방지대책']) L.push(`재발방지: ${o['재발방지대책']}`);
+  return L.join('\n');
+}
+function shareKakao() { location.href = SHARE + '?id=' + encodeURIComponent(CUR['신고ID']) + '#' + encodeURIComponent(reportText(CUR)); }
+
+/* ---------- 대시보드 ---------- */
+function bars(el, rows) {
+  const max = Math.max(1, ...rows.map(r => r.n));
+  el.innerHTML = rows.length ? rows.map(r => `<div class="bar"><span>${esc(r.k)}</span><div class="tr"><div class="fi" style="width:${r.n / max * 100}%"></div></div><span>${r.n}</span></div>`).join('') : `<p class="note">${t('empty')}</p>`;
+}
+const count = (L, f) => { const m = new Map(); L.forEach(o => { const k = f(o); m.set(k, (m.get(k) || 0) + 1); }); return [...m].map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n); };
+async function loadDash() {
+  ['#kTotal', '#kOpen', '#kStop', '#kMttr'].forEach(s => $(s).textContent = '…');
+  try {
+    const L = await getAll(true), open = L.filter(o => o['상태'] !== '완료'), done = L.filter(o => o['상태'] === '완료' && +o['수리시간(분)'] > 0);
+    $('#kTotal').textContent = L.length; $('#kOpen').textContent = open.length;
+    $('#kStop').textContent = open.filter(o => o['라인정지'] === 'Y').length;
+    $('#kMttr').textContent = done.length ? Math.round(done.reduce((s, o) => s + +o['수리시간(분)'], 0) / done.length) : '—';
+    const op = open.map(o => ({ o, h: hoursSince(o['신고일시']) })).sort((a, b) => b.h - a.h);
+    $('#dOpen').innerHTML = op.length ? `<table><tr><th>${t('equip')}</th><th>${t('type')}</th><th>${t('status')}</th><th>${t('elapsed')}</th></tr>` +
+      op.map(({ o, h }) => `<tr data-id="${esc(o['신고ID'])}" style="cursor:pointer"><td><b>${esc(o['설비코드'])}</b>${o['라인정지'] === 'Y' ? ' <span class="pill stop">STOP</span>' : ''}</td><td>${esc(typeName(o['고장유형']))}</td><td>${esc(o['상태'])}</td><td class="${h > 24 ? 'late' : ''}">${h.toFixed(1)}${t('h')}</td></tr>`).join('') + '</table>' : `<p class="note">${t('noOpen')}</p>`;
+    bars($('#dType'), count(L, o => typeName(o['고장유형'])));
+    bars($('#dEq'), count(L, o => o['설비코드'] || '—').slice(0, 10));
+    const mon = count(L, o => { const d = dt(o['신고일시']); return d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}` : '—'; }).sort((a, b) => a.k < b.k ? -1 : 1).slice(-12);
+    bars($('#dMonth'), mon);
+  } catch (e) { $('#dOpen').innerHTML = `<p class="msg">${esc(e.message)}</p>`; }
+}
+$('#dOpen').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); });
+
+/* ---------- 시작 ---------- */
+applyLang();
+if (TOKEN && ME) start(); else initLogin();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
