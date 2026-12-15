@@ -68,6 +68,22 @@ function localDT_(s) {
   return Utilities.parseDate(`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`, TZ, 'yyyy-MM-dd HH:mm');
 }
 function minutes_(a, b) { return a && b ? Math.floor((b.getTime() - a.getTime()) / 60000) : 0; }
+// 시트 수식 주입 차단: =, +, -, @ 로 시작하는 입력은 글자로 저장
+function safe_(v, max) {
+  let t = String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim();
+  if (max && t.length > max) t = t.slice(0, max);
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
+}
+const LIMIT = { '고장현상': 1000, '원인': 1000, '재발방지대책': 1000, '점검포인트': 300, '교체부품': 300, '필요부품': 300 };
+// 변경 기록(감사 로그)
+function audit_(user, action, id, note) {
+  try {
+    const ss = ss_();
+    let sh = ss.getSheetByName('변경로그');
+    if (!sh) { sh = ss.insertSheet('변경로그'); sh.appendRow(['일시', '사용자', '작업', '신고ID', '내용']); sh.setFrozenRows(1); }
+    sh.appendRow([fmt_(new Date()), safe_(user, 50), action, safe_(id, 20), safe_(note, 300)]);
+  } catch (e) {}
+}
 function num_(v) { const n = parseFloat(String(v || '').replace(/,/g, '')); return isFinite(n) ? n : 0; }
 
 /* ---------- 사용자·로그인 ---------- */
@@ -90,13 +106,16 @@ function login_(req) {
   const name = String(req.name || '').trim(), pin = String(req.pin || '').trim();
   const cache = CacheService.getScriptCache(), key = 'fail_' + Utilities.base64EncodeWebSafe(name);
   const fails = +(cache.get(key) || 0);
-  if (fails >= 5) return { ok: false, error: 'PIN을 5회 틀려 10분간 로그인할 수 없습니다.' };
+  if (fails >= 10) return { ok: false, error: 'PIN을 여러 번 틀려 6시간 동안 로그인할 수 없습니다. 관리자에게 문의하세요.' };
+  if (fails >= 5 && cache.get(key + '_t')) return { ok: false, error: 'PIN을 5회 틀려 10분간 로그인할 수 없습니다.' };
   const u = approvedUsers_().find(x => x.name === name);
   if (!u || !u.pin || u.pin !== pin) {
-    cache.put(key, String(fails + 1), 600);
+    cache.put(key, String(fails + 1), 21600);
+    if (fails + 1 >= 5) cache.put(key + '_t', '1', 600);
+    audit_(name || '(빈 이름)', '로그인 실패', '', '누적 ' + (fails + 1) + '회');
     return { ok: false, error: '이름 또는 PIN이 맞지 않습니다.' };
   }
-  cache.remove(key);
+  cache.remove(key); cache.remove(key + '_t');
   const exp = Date.now() + TOKEN_DAYS * 864e5;
   const payload = Utilities.base64EncodeWebSafe(JSON.stringify({ n: u.name, r: u.role, e: exp }), Utilities.Charset.UTF_8);
   return { ok: true, token: payload + '.' + sign_(payload), name: u.name, role: u.role, lang: u.lang };
@@ -192,11 +211,11 @@ function photo_(ref) {
 function create_(me, req) {
   const d = req.data || {};
   const code = String(d['설비코드'] || '').trim(), type = String(d['고장유형'] || '').trim();
-  const sym = String(d['고장현상'] || '').trim(), stop = d['라인정지'] === 'Y' ? 'Y' : 'N';
+  const sym = safe_(d['고장현상'], LIMIT['고장현상']), stop = d['라인정지'] === 'Y' ? 'Y' : 'N';
   const photos = (req.photos || []).filter(Boolean).slice(0, 3);
   const err = [];
-  if (!code) err.push('설비');
-  if (!type) err.push('고장유형');
+  if (!/^[A-Za-z0-9_-]{1,20}$/.test(code)) err.push('설비');
+  if (!/^[A-Za-z0-9_-]{1,20}$/.test(type)) err.push('고장유형');
   if (sym.length < 5) err.push('고장현상(5자 이상)');
   if (!photos.length) err.push('사진 1장');
   if (err.length) return { ok: false, error: '필수 입력: ' + err.join(', ') };
@@ -215,6 +234,7 @@ function create_(me, req) {
     t.sh.getRange(r, 1, 1, row.length).setValues([row]);
     fmtRow_(t, r);
     SpreadsheetApp.flush();
+    audit_(me.name, '신고 등록', id, code + ' / ' + type);
     return getOne_(id);
   } finally { lock.releaseLock(); }
 }
@@ -232,7 +252,8 @@ function update_(me, req) {
     const cur = list.find(o => o['신고ID'] === String(req.id || ''));
     if (!cur) return { ok: false, error: '신고 건을 찾을 수 없습니다.' };
     const d = req.data || {}, n = Object.assign({}, cur);
-    EDIT.forEach(k => { if (d[k] !== undefined) n[k] = String(d[k]).trim(); });
+    EDIT.forEach(k => { if (d[k] !== undefined) n[k] = safe_(d[k], LIMIT[k] || 200); });
+    if (!['Y', 'N'].includes(n['라인정지'])) n['라인정지'] = cur['라인정지'];
     if (!['대기', '수리중', '완료'].includes(n['상태'])) return { ok: false, error: '상태 값 오류' };
     const rep = parseDT_(cur['신고일시']);
     const st = d['수리시작일시'] !== undefined ? localDT_(d['수리시작일시']) || parseDT_(d['수리시작일시']) : parseDT_(cur['수리시작일시']);
@@ -265,11 +286,13 @@ function update_(me, req) {
       if (k === '수리시작일시') return st || '';
       if (k === '완료일시') return en || '';
       if (k === '신고일시') return rep || cur[k];
-      return n[k] === undefined ? '' : n[k];
+      const v = n[k] === undefined ? '' : n[k];
+      return typeof v === 'string' ? safe_(v) : v;
     });
     t.sh.getRange(cur._row, 1, 1, vals.length).setValues([vals]);
     fmtRow_(t, cur._row);
     SpreadsheetApp.flush();
+    audit_(me.name, '상태 변경', cur['신고ID'], cur['상태'] + ' → ' + n['상태']);
     return getOne_(cur['신고ID']);
   } finally { lock.releaseLock(); }
 }
