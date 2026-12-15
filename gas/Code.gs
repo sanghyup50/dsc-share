@@ -35,6 +35,7 @@ function handle_(req) {
       case 'create': return out_(create_(me, req));
       case 'update': return out_(update_(me, req));
       case 'photo': return out_(photo_(req.ref));
+      case 'delete': return out_(delete_(me, req));
       default: return out_({ ok: false, error: '알 수 없는 요청: ' + a });
     }
   } catch (err) {
@@ -128,8 +129,9 @@ function verify_(token) {
     const o = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(p)).getDataAsString('UTF-8'));
     if (o.e < Date.now()) return null;
     // 승인이 취소된 사용자는 즉시 차단
-    if (!approvedUsers_().some(u => u.name === o.n)) return null;
-    return { name: o.n, role: o.r };
+    const u = approvedUsers_().find(x => x.name === o.n);
+    if (!u) return null;
+    return { name: u.name, role: u.role };   // 역할은 시트의 현재 값 기준
   } catch (e) { return null; }
 }
 
@@ -294,6 +296,24 @@ function update_(me, req) {
     SpreadsheetApp.flush();
     audit_(me.name, '상태 변경', cur['신고ID'], cur['상태'] + ' → ' + n['상태']);
     return getOne_(cur['신고ID']);
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- 신고 삭제 ---------- */
+// 관리자: 모든 건 / 그 외: 본인이 신고한 '대기' 건만. 행은 지우고 내용은 변경로그에 남김
+function delete_(me, req) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { t, list } = rows_();
+    const cur = list.find(o => o['신고ID'] === String(req.id || ''));
+    if (!cur) return { ok: false, error: '신고 건을 찾을 수 없습니다.' };
+    const admin = me.role === '관리자';
+    if (!admin && !(cur['신고자'] === me.name && cur['상태'] === '대기'))
+      return { ok: false, error: '삭제 권한이 없습니다. (관리자 또는 본인이 신고한 대기 건만 삭제 가능)' };
+    t.sh.deleteRow(cur._row);
+    SpreadsheetApp.flush();
+    audit_(me.name, '신고 삭제', cur['신고ID'], [cur['신고일시'], cur['설비코드'], cur['고장유형'], cur['상태'], cur['신고자'], cur['고장현상']].join(' / ') + (req.reason ? ' / 사유: ' + req.reason : ''));
+    return { ok: true, id: cur['신고ID'] };
   } finally { lock.releaseLock(); }
 }
 
