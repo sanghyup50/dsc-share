@@ -36,9 +36,11 @@ function handle_(req) {
       case 'update': return out_(update_(me, req));
       case 'photo': return out_(photo_(req.ref));
       case 'delete': return out_(delete_(me, req));
+      case 'clog': audit_(me.name, '앱 오류', safe_(req.id, 20), safe_(req.msg, 300)); return out_({ ok: true });
       default: return out_({ ok: false, error: '알 수 없는 요청: ' + a });
     }
   } catch (err) {
+    audit_('(서버)', '서버 오류', '', String(req && req.action || '') + ': ' + String(err && err.message || err));
     return out_({ ok: false, error: String(err && err.message || err) });
   }
 }
@@ -220,7 +222,7 @@ function create_(me, req) {
   if (!/^[A-Za-z0-9_-]{1,20}$/.test(type)) err.push('고장유형');
   if (sym.length < 5) err.push('고장현상(5자 이상)');
   if (!photos.length) err.push('사진 1장');
-  if (err.length) return { ok: false, error: '필수 입력: ' + err.join(', ') };
+  if (err.length) { audit_(me.name, '신고 실패', '', '필수 입력 누락: ' + err.join(', ') + ' / ' + code); return { ok: false, error: '필수 입력: ' + err.join(', ') }; }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const { t, list } = rows_();
