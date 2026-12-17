@@ -37,6 +37,20 @@ li{margin:6px 0}
 .k{display:inline-block;border:1.5px solid var(--line);border-radius:6px;padding:0 6px;font-weight:700;background:#FAFAF8}
 .note{font-size:13px;color:var(--mute)}
 .hide{display:none!important}
+.btn svg{margin-right:8px}
+#guide{position:fixed;inset:0;z-index:50;background:rgba(20,22,28,.82);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:24px 20px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#guide .box{background:#fff;color:var(--ink);border-radius:16px;padding:18px 16px;max-width:460px;margin:0 auto;width:100%}
+#guide h2{margin:0 0 8px;font-size:19px;color:var(--red)}
+#guide ol{padding-left:0;list-style:none;margin:0}
+#guide li{display:flex;gap:12px;align-items:center;margin:12px 0;font-size:16px}
+#guide .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+#guide .ic{display:inline-flex;vertical-align:middle;border:1.5px solid var(--line);border-radius:8px;padding:2px 6px;background:#FAFAF8;color:#0A84FF;font-weight:700;gap:4px;align-items:center}
+#guide .close{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.arrow{position:fixed;z-index:51;font-size:46px;line-height:1;color:#FFD54A;text-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none}
+.arrow.down{bottom:calc(6px + env(safe-area-inset-bottom));animation:bd 1s ease-in-out infinite}
+.arrow.up{top:calc(6px + env(safe-area-inset-top));animation:bu 1s ease-in-out infinite}
+@keyframes bd{50%{transform:translateY(10px)}}
+@keyframes bu{50%{transform:translateY(-10px)}}
 .tag{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:0 10px;font-size:13px;font-weight:700;margin-bottom:6px}
 </style>
 </head>
@@ -76,13 +90,25 @@ li{margin:6px 0}
 
   <!-- 아이폰 -->
   <div class="card hide" id="ios">
-    <span class="tag">아이폰</span>
+    <span class="tag">아이폰 · 아이패드</span>
+    <button class="btn" id="iosBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>아이폰에 설치하기</button>
+    <p class="note" id="iosWhere" style="margin:8px 0 0"></p>
     <ol>
       <li><b>사파리</b>로 이 페이지를 엽니다.</li>
-      <li>아래쪽 <span class="k">공유 ⬆</span> 버튼을 누릅니다.</li>
-      <li><b>「홈 화면에 추가」</b> → 오른쪽 위 <b>[추가]</b>를 누릅니다.</li>
+      <li><span class="k">공유 ⬆</span> 버튼을 누릅니다. <span class="note">(iOS 26: 아래 <span class="k">⋯</span> → 공유)</span></li>
+      <li>목록을 내려 <b>「홈 화면에 추가」</b> → 오른쪽 위 <b>[추가]</b>를 누릅니다.</li>
     </ol>
   </div>
+
+  <!-- 아이폰 설치 안내 화면 -->
+  <div id="guide" class="hide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <div class="box">
+      <h2 id="gTitle">아이폰 홈 화면에 설치</h2>
+      <div id="gBody"></div>
+      <button class="btn close" id="gClose" type="button">닫기</button>
+    </div>
+  </div>
+  <div class="arrow hide" id="gArrow" aria-hidden="true"></div>
 
   <div class="card">
     <b>설치 후 사용 방법</b>
@@ -102,7 +128,7 @@ li{margin:6px 0}
   const isKakao = /KAKAOTALK/i.test(ua);
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (standalone) show('done');
+  if (standalone) { location.replace('./' + location.search.replace(/[?&]guide=1/, '')); }
   else if (isKakao) {
     show('kakao');
     const ext = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
@@ -111,6 +137,68 @@ li{margin:6px 0}
   }
   if (!standalone) show(isIOS ? 'ios' : 'android');
   if (!standalone && isKakao) document.getElementById(isIOS ? 'ios' : 'android').style.opacity = '.55';
+  // 아이폰: 브라우저별 설치 안내 화면
+  const isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isCriOS = /CriOS/i.test(ua);
+  const inApp = /KAKAOTALK|NAVER|Line\/|Instagram|FBAN|FBAV|DaumApps|FxiOS|EdgiOS|Whale|SamsungBrowser/i.test(ua);
+  const isSafari = isIOS && !isCriOS && !inApp && /Safari/i.test(ua);
+  const sv = +((ua.match(/Version\/(\d+)/) || [])[1] || 0);       // 사파리 버전 = iOS 버전
+  const SHARE_IC = '<span class="ic"><svg width="16" height="18" viewBox="0 0 16 20" fill="none" stroke="#0A84FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1v12M4 5l4-4 4 4M3 9H1v10h14V9h-2"/></svg>공유</span>';
+  const ADD_IC = '<span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1C1F26" stroke-width="1.6"><rect x="1" y="1" width="14" height="14" rx="3"/><path d="M8 4.5v7M4.5 8h7"/></svg>홈 화면에 추가</span>';
+  const step = (n, h) => '<li><span class="n">' + n + '</span><span>' + h + '</span></li>';
+  let where = '', arrow = null;
+  function guideHTML() {
+    if (!isSafari && !isCriOS) {
+      return '<p style="margin:0 0 6px"><b>이 화면에서는 설치할 수 없습니다.</b> 사파리에서 열어야 합니다.</p><ol>'
+        + step(1, '아래 <b>[주소 복사]</b>를 누릅니다.')
+        + step(2, '<b>사파리</b>를 열고 주소창을 길게 눌러 <b>붙여넣기 및 이동</b>.')
+        + step(3, '사파리에서 다시 <b>[아이폰에 설치하기]</b>를 누릅니다.')
+        + '</ol><button class="btn" id="gCopy" type="button">주소 복사</button>';
+    }
+    if (isCriOS) { where = '주소창 오른쪽 위'; arrow = 'up';
+      return '<ol>' + step(1, '주소창 <b>오른쪽 위</b> ' + SHARE_IC + ' 버튼을 누릅니다.')
+        + step(2, '목록에서 ' + ADD_IC + '를 누릅니다.<br><span class="note">안 보이면 목록을 아래로 내리세요</span>')
+        + step(3, '오른쪽 위 <b>[추가]</b>를 누르면 끝.') + '</ol>';
+    }
+    if (isIPad) { where = '화면 오른쪽 위'; arrow = 'up';
+      return '<ol>' + step(1, '화면 <b>오른쪽 위</b> ' + SHARE_IC + ' 버튼을 누릅니다.')
+        + step(2, ADD_IC + '를 누릅니다.') + step(3, '<b>[추가]</b>를 누르면 끝.') + '</ol>';
+    }
+    if (sv >= 26) { where = '화면 아래 오른쪽 ⋯'; arrow = 'down r';
+      return '<ol>' + step(1, '화면 <b>아래 오른쪽</b> <span class="ic" style="color:#1C1F26">⋯</span> 버튼을 누릅니다.')
+        + step(2, SHARE_IC + ' 를 누르고, 목록을 내려 ' + ADD_IC + '를 누릅니다.')
+        + step(3, '<b>「웹 앱으로 열기」 켜짐</b> 확인 → 오른쪽 위 <b>[추가]</b>.') + '</ol>';
+    }
+    where = '화면 아래 가운데'; arrow = 'down c';
+    return '<ol>' + step(1, '화면 <b>아래 가운데</b> ' + SHARE_IC + ' 버튼을 누릅니다.<br><span class="note">아래 막대가 안 보이면 화면을 살짝 위로 올리세요</span>')
+      + step(2, '목록을 아래로 내려 ' + ADD_IC + '를 누릅니다.')
+      + step(3, '오른쪽 위 <b>[추가]</b>를 누르면 바탕화면에 <b>DSC 아이콘</b>이 생깁니다.') + '</ol>';
+  }
+  function openGuide() {
+    document.getElementById('gBody').innerHTML = guideHTML();
+    document.getElementById('guide').classList.remove('hide');
+    const a = document.getElementById('gArrow');
+    if (arrow) {
+      const [dir, pos] = arrow.split(' ');
+      a.className = 'arrow ' + dir; a.textContent = dir === 'down' ? '⬇' : '⬆';
+      a.style.left = pos === 'c' ? 'calc(50% - 20px)' : ''; a.style.right = pos === 'c' ? '' : '18px';
+      if (dir === 'down' && pos === 'r') a.style.right = '22px';
+    }
+    const c = document.getElementById('gCopy');
+    if (c) c.addEventListener('click', async () => {
+      const u = url.replace(/[?&]guide=1/, '');
+      try { await navigator.clipboard.writeText(u); c.textContent = '복사했습니다 — 사파리에 붙여넣으세요'; }
+      catch (e) { prompt('아래 주소를 길게 눌러 복사하세요', u); }
+    });
+  }
+  function closeGuide() { document.getElementById('guide').classList.add('hide'); document.getElementById('gArrow').className = 'arrow hide'; }
+  document.getElementById('iosBtn').addEventListener('click', openGuide);
+  document.getElementById('gClose').addEventListener('click', closeGuide);
+  if (isIOS && !standalone) {
+    guideHTML();
+    document.getElementById('iosWhere').innerHTML = where ? '버튼을 누르면 <b>' + where + '</b>을 화살표로 알려 드립니다.' : '지금 화면은 카카오톡 등 앱 안의 브라우저입니다. <b>사파리</b>에서 열어 주세요.';
+    if (/[?&]guide=1/.test(location.search) && !isKakao) setTimeout(openGuide, 300);
+  }
   // 크롬(안드로이드): 설치 버튼 한 번으로 설치
   let deferred = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.getElementById('installBtn').classList.remove('hide'); });
