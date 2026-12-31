@@ -373,7 +373,7 @@ async function boot(){
   $('navUsers').classList.toggle('hidden', !BOOT.admin);
   const C = BOOT.codes, opt = (arr, blank) => (blank?'<option value="">'+blank+'</option>':'') + (arr||[]).map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('');
   $('nDept').innerHTML = (C.DEPT||[]).map(c=>`<option>${esc(c.name)}</option>`).join(''); $('nDept').value = BOOT.user.dept;
-  $('uDept').innerHTML = $('nDept').innerHTML; if(![...$('uDept').options].some(o=>o.value==='경영진')) $('uDept').insertAdjacentHTML('beforeend','<option>경영진</option>');
+  $('uDept').innerHTML = $('nDept').innerHTML; ['총괄상무','대표이사','경영진'].forEach(v=>{ if(![...$('uDept').options].some(o=>o.value===v)) $('uDept').insertAdjacentHTML('beforeend','<option>'+v+'</option>'); });
   $('nOrigin').innerHTML = (C.ORIGIN||[]).map(c=>`<option>${esc(c.name)}</option>`).join('');
   $('nTypes').innerHTML = (C.NC_TYPE||[]).map(c=>`<label class="chk"><input type="checkbox" value="${esc(c.name)}" onchange="$('nTypes').classList.remove('req-miss')">${esc(c.name)}</label>`).join('');
   fillClass('L'); call('api_itemCounts', TOKEN).then(c=>{ ICNT=c; fillClass('L'); });
