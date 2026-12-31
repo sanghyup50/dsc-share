@@ -817,10 +817,20 @@ function kakaoReq(track){ const n=CUR.ncr, f=flowState(track), [who,what]=pendin
   const due=track==='cause'?n.cause_due:({'평가':n.eval_due,'처리안확정':n.disp_due,'처리집행':n.exec_due,'결과확인':n.confirm_due}[n.status]);
   const url=location.origin+location.pathname+'#n'+encodeURIComponent(n.ncr_no);
   shareText(`[NCR 업무 요청] ${who}님\nNCR ${n.ncr_no} · ${stage} ${what} 부탁드립니다.\n불량: ${n.defect}\n${due?'기한: '+String(due).replace('T',' ').slice(0,16)+'\n':''}요청: ${ME()}`, url); }
-async function shareText(text,url){
-  if(navigator.share){ try{ await navigator.share({title:'NCR 업무 요청', text:text, url:url}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
-  try{ await navigator.clipboard.writeText(text+'\n'+url); toast('요청 문구를 복사했습니다. 카톡 대화방에 붙여넣으세요.'); }
-  catch(e){ prompt('아래 문구를 복사해 카톡에 붙여넣으세요', text+'\n'+url); } }
+const IS_MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+/* 휴대폰: 공유창(카톡 선택) · PC: 문구 자동 복사 → 카톡 PC 대화방에 Ctrl+V (PC 공유창은 카톡이 없어 「설치」로 나옴) */
+async function shareText(text,url){ const full=text+'\n'+url;
+  if(IS_MOBILE && navigator.share){ try{ await navigator.share({title:'NCR 업무 요청', text:text, url:url}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  let copied=false; try{ await navigator.clipboard.writeText(full); copied=true; }catch(e){}
+  shareBox(full, copied); }
+function shareBox(full, copied){ let m=$('shareM'); if(!m){ m=document.createElement('div'); m.id='shareM'; document.body.appendChild(m); }
+  m.innerHTML=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)this.parentNode.remove()">
+    <div style="background:#fff;max-width:460px;width:92%;padding:18px;border-top:4px solid #FEE500">
+      <h3 style="margin:0 0 8px">💬 카톡 업무 요청</h3>
+      <p style="font-size:13px;margin:0 0 8px">${copied?'<b style="color:#047857">요청 문구를 복사했습니다.</b> ':''}카카오톡에서 받는 사람 대화방을 열고 <b>Ctrl+V</b>(휴대폰은 길게 눌러 붙여넣기) 후 보내세요.</p>
+      <textarea id="shareT" readonly style="width:100%;height:150px;font-size:13px">${esc(full)}</textarea>
+      <div class="ebtns" style="margin-top:8px"><button class="s" onclick="$('shareT').select();document.execCommand('copy');toast('복사했습니다.')">다시 복사</button><button class="p" onclick="$('shareM').remove()">닫기</button></div></div></div>`;
+  if(!copied){ const t=$('shareT'); t.focus(); t.select(); try{ document.execCommand('copy'); }catch(e){} } }
 /* 내 업무 */
 function myTask(r){ const me=ME(), m=(st,a,rv,ap)=>(st==='검토대기'&&rv===me)||(st==='승인대기'&&ap===me)||((st==='작성중'||!st)&&a===me);
   return r.status!=='종결' && (m(r.flow,r.assignee,r.reviewer,r.approver) || (!!r.occur_dept && r.cause_state!=='승인' && !(!r.cause_state&&r.cause_done) && m(r.cause_state,r.cause_assignee,r.cause_reviewer,r.cause_approver))); }
