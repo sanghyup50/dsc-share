@@ -260,7 +260,7 @@
   <section id="v-list" class="hidden"><div class="card"><h2>NCR 관리대장</h2>
     <div class="row"><div><label>상태</label><select id="fStatus" onchange="loadList()"><option value="">전체</option></select></div><div><label>검색</label><input id="fQ" type="search" enterkeyhint="search" onkeydown="if(event.key==='Enter')loadList()"></div><div><label>&nbsp;</label><label class="chk"><input type="checkbox" id="fMine" onchange="loadList()">내 업무만 보기</label></div></div>
     <div class="tools"><button class="s" onclick="exportList()">📊 엑셀 저장</button><button class="s" onclick="printList()">🖨 인쇄</button></div>
-    <table class="rt" style="margin-top:10px"><thead><tr><th>NCR번호</th><th>발행일</th><th>상태</th><th>결재·담당</th><th>단계 기한</th><th>발생팀</th><th>원인·개선대책</th><th>검출부서</th><th>고객사</th><th>불량명</th><th>F-COST</th><th>입력정보</th></tr></thead><tbody id="listBody"></tbody></table>
+    <table class="rt" style="margin-top:10px"><thead><tr><th>NCR번호</th><th>발행일</th><th>상태</th><th>결재·담당</th><th>단계 기한</th><th>발생팀</th><th>원인·개선대책</th><th>검출부서</th><th>고객사</th><th>품번</th><th>품명</th><th>수량</th><th>불량명</th><th>F-COST</th><th>입력정보</th></tr></thead><tbody id="listBody"></tbody></table>
   </div></section>
 
   <!-- 상세 -->
@@ -268,14 +268,14 @@
 
   <!-- 격리 현황 -->
   <section id="v-quar" class="hidden"><div class="card"><h2>부적합품 격리 현황</h2>
-    <table class="rt"><thead><tr><th>NCR번호</th><th>품번</th><th>불량내용</th><th>입고</th><th>출고</th><th>잔량</th><th>경과일</th><th>최근 처리방안</th></tr></thead><tbody id="quarBody"></tbody></table>
+    <table class="rt"><thead><tr><th>NCR번호</th><th>고객사</th><th>품번</th><th>품명</th><th>불량내용</th><th>입고</th><th>출고</th><th>잔량</th><th>경과일</th><th>최근 처리방안</th></tr></thead><tbody id="quarBody"></tbody></table>
   </div></section>
 
   <!-- CAR 관리대장 -->
   <section id="v-car" class="hidden"><div class="card"><h2>CAR (시정 및 예방 조치) 관리대장</h2>
     <p class="hint">처리안 확정에서 「시정조치 필요」로 승인되면 CAR 번호(발행일-순번, 예 20260907-1)가 자동 부여되어 등록됩니다. CAR 진행(조치·유효성 검증·완료 확인)은 다음 단계에서 연계합니다.</p>
     <div class="tools"><button class="s" onclick="exportCar()">📊 엑셀 저장</button></div>
-    <table class="rt" style="margin-top:10px"><thead><tr><th>CAR/PAR NO</th><th>구분</th><th>발행일</th><th>NCR</th><th>품번</th><th>부적합 사항</th><th>출처</th><th>조치부서</th><th>의뢰</th><th>조치계획</th><th>조치완료</th><th>유효성</th><th>상태</th></tr></thead><tbody id="carBody"></tbody></table>
+    <table class="rt" style="margin-top:10px"><thead><tr><th>CAR/PAR NO</th><th>구분</th><th>발행일</th><th>NCR</th><th>고객사</th><th>품번</th><th>품명</th><th>부적합 사항</th><th>출처</th><th>조치부서</th><th>의뢰</th><th>조치계획</th><th>조치완료</th><th>유효성</th><th>상태</th></tr></thead><tbody id="carBody"></tbody></table>
   </div></section>
 
   <!-- 사용자 관리 -->
@@ -549,8 +549,8 @@ async function loadList(){
   const shown = $('fMine').checked ? rows.filter(myTask) : rows; const mc=rows.filter(myTask).length; $('myCnt').textContent=mc||''; $('myCnt').style.display=mc?'inline-block':'none';
   $('listBody').innerHTML = shown.map(r=>`<tr class="click" onclick="openNcr('${esc(r.ncr_no)}')"><td>${esc(r.ncr_no)}${myTask(r)?' <span class="badge warn">내 업무</span>':''}</td><td>${esc(r.issue_date)}</td><td><span class="badge">${esc(STAGE_LBL[r.status]||r.status)}</span></td><td style="font-size:12px">${esc(pendTxt(r))}</td>
     <td>${esc(r.due)}${r.overdue?'<span class="delay">Delay</span>':''}</td><td>${esc(r.occur_dept)}</td>
-    <td>${r.cause_done?'<span class="badge ok">승인</span>':r.cause_state?esc(r.cause_state):r.status==='종결'?'':'미작성'}${r.cause_delay?'<span class="delay">Delay</span>':''}</td><td>${esc(r.detect_dept)}</td><td>${esc(r.customer)}</td><td>${esc(r.defect)}</td>
-    <td>${r.fcost?Number(r.fcost).toLocaleString()+'원'+(r.fcost_status==='잠정'?' (잠정)':''):''}</td><td>${r.info_check?'<span class="badge warn">입력정보 확인</span>':''}</td></tr>`).join('') || ('<tr><td colspan="12">'+($('fMine').checked?'처리할 내 업무가 없습니다.':'등록된 NCR이 없습니다.')+'</td></tr>');
+    <td>${r.cause_done?'<span class="badge ok">승인</span>':r.cause_state?esc(r.cause_state):r.status==='종결'?'':'미작성'}${r.cause_delay?'<span class="delay">Delay</span>':''}</td><td>${esc(r.detect_dept)}</td><td>${esc(r.customer)}</td><td>${esc(r.part_no)}</td><td>${esc(r.part_name)}</td><td>${r.qty||''}</td><td>${esc(r.defect)}</td>
+    <td>${r.fcost?Number(r.fcost).toLocaleString()+'원'+(r.fcost_status==='잠정'?' (잠정)':''):''}</td><td>${r.info_check?'<span class="badge warn">입력정보 확인</span>':''}</td></tr>`).join('') || ('<tr><td colspan="15">'+($('fMine').checked?'처리할 내 업무가 없습니다.':'등록된 NCR이 없습니다.')+'</td></tr>');
 }
 
 /* 상세 + 단계 입력 */
@@ -840,11 +840,11 @@ async function refreshMyCount(){ try{ const rows=await call('api_listNcr', TOKEN
 /* CAR 관리대장 */
 let CARS=[];
 async function loadCar(){ const rows=CARS=await call('api_listCar', TOKEN);
-  $('carBody').innerHTML=rows.map(r=>`<tr class="${r.ncr_no?'click':''}" onclick="${r.ncr_no?`openNcr('${esc(r.ncr_no)}')`:''}"><td><b>${esc(r.car_no)}</b></td><td>${esc(r.car_type)}</td><td>${esc(String(r.issue_date).slice(0,10))}</td><td>${esc(r.ncr_no)}</td><td>${esc(r.part_no)}</td><td>${esc(r.nonconformity)}</td><td>${esc(r.source)}</td><td>${esc(r.action_dept)}</td><td>${esc(r.request_dept)} ${esc(r.requester)}</td><td>${esc(String(r.plan_date||'').slice(0,10))}${r.overdue?'<span class="delay">Delay</span>':''}</td><td>${esc(String(r.done_date||'').slice(0,10))}</td><td>${esc(r.verify_result||'')}</td><td><span class="badge">${esc(r.status)}</span></td></tr>`).join('')||'<tr><td colspan="13">발행된 CAR이 없습니다. 처리안 확정에서 「시정조치 필요」를 고르고 승인하면 자동 등록됩니다.</td></tr>'; }
-function exportCar(){ const hd=['CAR/PAR NO','구분','발행일','NCR NO','품번','부적합 사항','출처','조치부서','주관부서','의뢰부서','의뢰자','조치계획일','조치완료일','유효성 검증','조치완료 확인','상태'];
+  $('carBody').innerHTML=rows.map(r=>`<tr class="${r.ncr_no?'click':''}" onclick="${r.ncr_no?`openNcr('${esc(r.ncr_no)}')`:''}"><td><b>${esc(r.car_no)}</b></td><td>${esc(r.car_type)}</td><td>${esc(String(r.issue_date).slice(0,10))}</td><td>${esc(r.ncr_no)}</td><td>${esc(r.customer)}</td><td>${esc(r.part_no)}</td><td>${esc(r.part_name)}</td><td>${esc(r.nonconformity)}</td><td>${esc(r.source)}</td><td>${esc(r.action_dept)}</td><td>${esc(r.request_dept)} ${esc(r.requester)}</td><td>${esc(String(r.plan_date||'').slice(0,10))}${r.overdue?'<span class="delay">Delay</span>':''}</td><td>${esc(String(r.done_date||'').slice(0,10))}</td><td>${esc(r.verify_result||'')}</td><td><span class="badge">${esc(r.status)}</span></td></tr>`).join('')||'<tr><td colspan="15">발행된 CAR이 없습니다. 처리안 확정에서 「시정조치 필요」를 고르고 승인하면 자동 등록됩니다.</td></tr>'; }
+function exportCar(){ const hd=['CAR/PAR NO','구분','발행일','NCR NO','고객사','품번','품명','부적합 사항','출처','조치부서','주관부서','의뢰부서','의뢰자','조치계획일','조치완료일','유효성 검증','조치완료 확인','상태'];
   const rows=[[{v:'CAR(시정 및 예방 조치) 관리대장',s:1}],[{v:'출력: '+new Date().toLocaleString('ko-KR')}],hd.map(h=>({v:h,s:2})),
-    ...CARS.map(r=>[r.car_no,r.car_type,String(r.issue_date).slice(0,10),r.ncr_no,r.part_no,r.nonconformity,r.source,r.action_dept,r.owner_dept,r.request_dept,r.requester,String(r.plan_date||'').slice(0,10),String(r.done_date||'').slice(0,10),r.verify_result||'',r.close_result||'',r.status].map(v=>({v,s:3})))];
-  download(xlsx([{name:'CAR 관리대장', cols:[13,6,11,9,16,36,10,11,10,10,9,11,11,10,11,8], rows, merges:['A1:P1']}]), `CAR_관리대장_${today()}.xlsx`); }
+    ...CARS.map(r=>[r.car_no,r.car_type,String(r.issue_date).slice(0,10),r.ncr_no,r.customer||'',r.part_no,r.part_name||'',r.nonconformity,r.source,r.action_dept,r.owner_dept,r.request_dept,r.requester,String(r.plan_date||'').slice(0,10),String(r.done_date||'').slice(0,10),r.verify_result||'',r.close_result||'',r.status].map(v=>({v,s:3})))];
+  download(xlsx([{name:'CAR 관리대장', cols:[13,6,11,9,14,16,18,36,10,11,10,10,9,11,11,10,11,8], rows, merges:['A1:R1']}]), `CAR_관리대장_${today()}.xlsx`); }
 /* 사용자: 역할 체크·임시 PIN 일괄 발급 */
 const ROLE_KEYS=['R','C','E','T','O','SM','CEO','관리자'];
 function roleStr(){ return ROLE_KEYS.filter(k=>$('ur_'+k).checked).join(','); }
@@ -986,21 +986,21 @@ async function exportNcr(){
   return {pages, total};
 }
 function exportList(){
-  const hd=['NCR번호','발행일','상태','단계 기한','단계 Delay','발생팀','원인·시정조치','발생팀 Delay','검출부서','고객사','불량명','F-COST(원)','F-COST 상태','입력정보'];
+  const hd=['NCR번호','발행일','상태','결재·담당','단계 기한','단계 Delay','발생팀','원인·개선대책','발생팀 Delay','검출부서','고객사','품번','품명','Lot No.','수량','불량명','F-COST(원)','F-COST 상태','입력정보'];
   const rows=[[{v:'NCR 관리대장',s:1}],[{v:'출력: '+new Date().toLocaleString('ko-KR')+' · 조건: '+($('fStatus').value||'전체')+($('fQ').value?' / '+$('fQ').value:'')}],hd.map(h=>({v:h,s:2})),
-    ...LIST.map(r=>[r.ncr_no,r.issue_date,r.status,r.due,r.overdue?'Delay':'',r.occur_dept,r.cause_done?'기입':'미기입',r.cause_delay?'Delay':'',r.detect_dept,r.customer,r.defect,r.fcost?Number(r.fcost):'',r.fcost_status||'',r.info_check||''].map(v=>({v,s:3})))];
-  download(xlsx([{name:'관리대장', cols:[10,11,10,16,9,11,11,10,11,14,24,12,10,12], rows, merges:['A1:N1']}]), `NCR_관리대장_${today()}.xlsx`);
+    ...LIST.map(r=>[r.ncr_no,r.issue_date,STAGE_LBL[r.status]||r.status,pendTxt(r),r.due,r.overdue?'Delay':'',r.occur_dept,r.cause_done?'승인':(r.cause_state||'미작성'),r.cause_delay?'Delay':'',r.detect_dept,r.customer,r.part_no||'',r.part_name||'',r.lot||'',r.qty||'',r.defect,r.fcost?Number(r.fcost):'',r.fcost_status||'',r.info_check||''].map(v=>({v,s:3})))];
+  download(xlsx([{name:'관리대장', cols:[10,11,11,20,16,9,11,11,10,11,14,16,18,12,8,24,12,10,12], rows, merges:['A1:S1']}]), `NCR_관리대장_${today()}.xlsx`);
 }
 function printList(){
   const w=window.open('','_blank'); w.document.write(`<html><head><title>NCR 관리대장</title><style>@page{size:A4 landscape;margin:10mm} body{font-family:'Malgun Gothic';font-size:10px} h1{font-size:16px;margin:0 0 4px} table{border-collapse:collapse;width:100%} th,td{border:1px solid #999;padding:3px 4px} th{background:#FBE9EA;color:#1F3864} .d{color:#C00000;font-weight:bold}</style></head><body>
-    <h1>NCR 관리대장</h1><div>출력: ${new Date().toLocaleString('ko-KR')} · 조건: ${esc($('fStatus').value||'전체')} ${esc($('fQ').value)}</div><table><tr><th>NCR번호</th><th>발행일</th><th>상태</th><th>단계 기한</th><th>발생팀</th><th>원인·시정조치</th><th>검출부서</th><th>고객사</th><th>불량명</th><th>F-COST</th></tr>
-    ${LIST.map(r=>`<tr><td>${esc(r.ncr_no)}</td><td>${esc(r.issue_date)}</td><td>${esc(r.status)}</td><td>${esc(r.due)} ${r.overdue?'<span class="d">Delay</span>':''}</td><td>${esc(r.occur_dept)}</td><td>${r.cause_done?'기입':'미기입'} ${r.cause_delay?'<span class="d">Delay</span>':''}</td><td>${esc(r.detect_dept)}</td><td>${esc(r.customer)}</td><td>${esc(r.defect)}</td><td>${r.fcost?Number(r.fcost).toLocaleString():''}</td></tr>`).join('')}</table></body></html>`);
+    <h1>NCR 관리대장</h1><div>출력: ${new Date().toLocaleString('ko-KR')} · 조건: ${esc($('fStatus').value||'전체')} ${esc($('fQ').value)}</div><table><tr><th>NCR번호</th><th>발행일</th><th>상태</th><th>단계 기한</th><th>발생팀</th><th>원인·시정조치</th><th>검출부서</th><th>고객사</th><th>품번</th><th>품명</th><th>수량</th><th>불량명</th><th>F-COST</th></tr>
+    ${LIST.map(r=>`<tr><td>${esc(r.ncr_no)}</td><td>${esc(r.issue_date)}</td><td>${esc(r.status)}</td><td>${esc(r.due)} ${r.overdue?'<span class="d">Delay</span>':''}</td><td>${esc(r.occur_dept)}</td><td>${r.cause_done?'기입':'미기입'} ${r.cause_delay?'<span class="d">Delay</span>':''}</td><td>${esc(r.detect_dept)}</td><td>${esc(r.customer)}</td><td>${esc(r.part_no)}</td><td>${esc(r.part_name)}</td><td>${r.qty||''}</td><td>${esc(r.defect)}</td><td>${r.fcost?Number(r.fcost).toLocaleString():''}</td></tr>`).join('')}</table></body></html>`);
   w.document.close(); setTimeout(()=>w.print(),400);
 }
 
 /* 격리 현황 */
 async function loadQuar(){ const rows=await call('api_quarantine', TOKEN);
-  $('quarBody').innerHTML = rows.map(r=>`<tr class="click" onclick="openNcr('${esc(r.ncr_no)}')"><td>${esc(r.ncr_no)}</td><td>${esc(r.part_no)}</td><td>${esc(r.defect)}</td><td>${r.in_qty}</td><td>${r.out_qty}</td><td><b>${r.balance}</b></td><td class="${r.balance>0&&r.days>7?'over':''}">${r.days}일</td><td>${esc(r.disposition)}</td></tr>`).join('') || '<tr><td colspan="8">격리품이 없습니다.</td></tr>'; }
+  $('quarBody').innerHTML = rows.map(r=>`<tr class="click" onclick="openNcr('${esc(r.ncr_no)}')"><td>${esc(r.ncr_no)}</td><td>${esc(r.customer||'')}</td><td>${esc(r.part_no)}</td><td>${esc(r.part_name||'')}</td><td>${esc(r.defect)}</td><td>${r.in_qty}</td><td>${r.out_qty}</td><td><b>${r.balance}</b></td><td class="${r.balance>0&&r.days>7?'over':''}">${r.days}일</td><td>${esc(r.disposition)}</td></tr>`).join('') || '<tr><td colspan="10">격리품이 없습다.</td></tr>'; }
 
 /* 사용자 관리 */
 async function loadUsers(){ const rows=await call('api_adminUsers', TOKEN);
