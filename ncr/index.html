@@ -721,11 +721,11 @@ let ADMOV=false;   // 관리자 대리 입력·결재
 const hasR=(u,r)=>((u&&u.roles)||[]).includes(r);
 function cand(stage, dept){ const role=stage==='cause'?'C':STAGE_ROLE[stage], us=BOOT.users||[];
   const inR=us.filter(u=>hasR(u,role)&&(stage!=='cause'||!dept||u.dept===dept)).map(u=>u.name);
-  const ex=us.filter(u=>hasR(u,'SM')||hasR(u,'CEO')).map(u=>u.name);
+  const ex=us.filter(u=>hasR(u,'SM')||hasR(u,'CEO')||hasR(u,'관리자')).map(u=>u.name);
   return {assignee:inR, reviewer:inR, approver: stage==='처리안확정'?ex:inR.concat(ex.filter(n=>!inR.includes(n)))}; }
 const uLabel=n=>{ const u=(BOOT.users||[]).find(x=>x.name===n); return u? n+' ('+(hasR(u,'CEO')?'대표이사':hasR(u,'SM')?'총괄상무':u.dept)+')' : n; };
 const opts=(list,sel,blank)=>(blank!==undefined?`<option value="">${blank}</option>`:'')+list.map(n=>`<option value="${esc(n)}" ${n===sel?'selected':''}>${esc(uLabel(n))}</option>`).join('');
-function routeHtml(stage, dept, pre){ const c=cand(stage,dept);
+function routeHtml(stage, dept, pre){ if(!BOOT.users) return `<div class="flowc">⚠ 서버 코드가 아직 새 버전으로 배포되지 않아 결재자 목록을 불러오지 못했습니다. Apps Script에서 Code.gs를 붙여넣고 「배포 관리 › 새 버전」으로 배포해 주세요.</div><input type="hidden" id="${pre}Rev"><input type="hidden" id="${pre}Apr">`; const c=cand(stage,dept);
   return `<div class="route"><div><label>검토자 (선택)</label><select id="${pre}Rev">${opts(c.reviewer.filter(n=>n!==ME()),'','검토 생략')}</select></div>
     <div><label>${stage==='처리안확정'?'승인권자 (총괄상무·대표이사)':'승인자'} <span class="req">*</span></label><select id="${pre}Apr">${opts(c.approver,'','선택')}</select></div></div>`; }
 const draftObj=()=>{ try{ return JSON.parse(CUR.ncr.draft||'{}')||{}; }catch(e){ return {}; } };
