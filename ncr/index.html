@@ -3,6 +3,13 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta charset="utf-8">
+<meta name="theme-color" content="#E31B23">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DSC NCR">
 <style>
   *{box-sizing:border-box} body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;margin:0;background:#f4f5f7;color:#222;font-size:14px}
   header{background:#1f3864;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px}
@@ -179,6 +186,7 @@
     .submit button{box-shadow:0 2px 8px rgba(227,27,35,.35)}
   }
 </style>
+<title>DSC NCR</title>
 </head>
 <body>
 <div id="toast"></div>
@@ -1089,6 +1097,8 @@ async function saveUser(){ const role=roleStr(); if(!role) return toast('역할�
   await call('api_adminSaveUser', TOKEN, {user_id:$('uId').value, name:$('uName').value.trim(), dept:$('uDept').value, role:role, tempPin:$('uPin').value}); toast($('uId').value?'수정했습니다.':'등록했습니다.'); clearUserForm(); loadUsers(); }
 async function resetPin(id){ const p=prompt('새 임시 PIN(6자리)을 입력하세요'); if(!p) return; await call('api_adminResetPin', TOKEN, id, p); toast('초기화했습니다.'); loadUsers(); }
 async function delUser(id,name){ if(!confirm(name+' 사용자를 삭제할까요?')) return; await call('api_adminDeleteUser', TOKEN, id); loadUsers(); }
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
