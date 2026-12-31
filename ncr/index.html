@@ -311,7 +311,7 @@
   <section id="v-users" class="hidden"><div class="card"><h2>사용자 관리</h2>
     <div class="row">
       <div><label>성명</label><input id="uName"></div><div><label>부서</label><select id="uDept"></select></div>
-      <div id="uPinRow"><label>임시 PIN (6자리, 비우면 나중에 일괄 발급)</label><input id="uPin" maxlength="6" inputmode="numeric"></div>
+      <div id="uPinRow"><label>임시 PIN (6자리, 비우면 초기 PIN 적용)</label><input id="uPin" maxlength="6" inputmode="numeric"></div>
     </div><input type="hidden" id="uId">
     <label>역할</label><div class="urole"><label class="chk"><input type="checkbox" id="ur_R">R 보고</label><label class="chk"><input type="checkbox" id="ur_C">C 발생팀</label><label class="chk"><input type="checkbox" id="ur_E">E 평가팀</label><label class="chk"><input type="checkbox" id="ur_T">T 처리팀</label><label class="chk"><input type="checkbox" id="ur_O">O 주관팀</label><label class="chk"><input type="checkbox" id="ur_SM">SM 총괄상무</label><label class="chk"><input type="checkbox" id="ur_CEO">CEO 대표이사</label><label class="chk"><input type="checkbox" id="ur_관리자">관리자</label></div>
     <div style="margin-top:10px"><button class="p" id="uSave" onclick="saveUser()">등록</button> <button class="s" onclick="clearUserForm()">새로 입력</button></div>
@@ -1100,7 +1100,7 @@ async function loadUsers(){ const rows=await call('api_adminUsers', TOKEN);
 let USERS_ADM=[];
 async function saveUser(){ const role=roleStr(); if(!role) return toast('역할을 1개 이상 체크하세요.');
   await call('api_adminSaveUser', TOKEN, {user_id:$('uId').value, name:$('uName').value.trim(), dept:$('uDept').value, role:role, tempPin:$('uPin').value}); toast($('uId').value?'수정했습니다.':'등록했습니다.'); clearUserForm(); loadUsers(); }
-async function resetPin(id){ const p=prompt('새 임시 PIN(6자리)을 입력하세요'); if(!p) return; await call('api_adminResetPin', TOKEN, id, p); toast('초기화했습니다.'); loadUsers(); }
+async function resetPin(id){ const p=prompt('새 임시 PIN(6자리)을 입력하세요. 비우고 확인을 누르면 초기 PIN으로 초기화합니다.'); if(p===null) return; await call('api_adminResetPin', TOKEN, id, p); toast('초기화했습니다.'); loadUsers(); }
 async function delUser(id,name){ if(!confirm(name+' 사용자를 삭제할까요?')) return; await call('api_adminDeleteUser', TOKEN, id); loadUsers(); }
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
