@@ -119,6 +119,7 @@
   .fhead .meta .v{font-weight:700} .fhead .meta .v.auto{font-weight:400;color:var(--gray)}
   .minfo{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--gray);padding:8px 2px} .minfo b{color:var(--dark);font-weight:700;margin-left:4px}
   .fform{border-top:1px solid var(--line);margin-top:10px}
+  button.xl{background:#1D6F42;border-color:#1D6F42;color:#fff;font-weight:bold} button.xl:hover{background:#155632}
   .flowbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0;padding:6px 10px;background:#F7F8FB;border:1px solid var(--line);font-size:13px} .flowbar b{color:var(--dark)} .flowbar .kk{margin-left:auto;background:#FEE500;border-color:#E5CE00;color:#3A1D1D}
   .flowc{color:#C00000;font-size:13px;margin:-2px 0 8px} .route{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px} .hint{font-size:12px;color:#666;margin:4px 0} .sbox{border-color:#1F3864} .draft{margin-bottom:8px}
   #myCnt{display:none;background:#E31B23;color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:3px} .urole label{margin-right:8px;font-weight:400}
@@ -259,7 +260,7 @@
   <!-- 관리대장 -->
   <section id="v-list" class="hidden"><div class="card"><h2>NCR 관리대장</h2>
     <div class="row"><div><label>상태</label><select id="fStatus" onchange="loadList()"><option value="">전체</option></select></div><div><label>검색</label><input id="fQ" type="search" enterkeyhint="search" onkeydown="if(event.key==='Enter')loadList()"></div><div><label>&nbsp;</label><label class="chk"><input type="checkbox" id="fMine" onchange="loadList()">내 업무만 보기</label></div></div>
-    <div class="tools"><button class="s" onclick="exportList()">📊 엑셀 저장</button><button class="s" onclick="printList()">🖨 인쇄</button></div>
+    <div class="tools"><button class="s xl" onclick="exportList()">📊 엑셀 저장</button><button class="s" onclick="printList()">🖨 인쇄</button></div>
     <table class="rt" style="margin-top:10px"><thead><tr><th>NCR번호</th><th>발행일</th><th>상태</th><th>결재·담당</th><th>단계 기한</th><th>발생팀</th><th>원인·개선대책</th><th>검출부서</th><th>고객사</th><th>품번</th><th>품명</th><th>수량</th><th>불량명</th><th>F-COST</th><th>입력정보</th></tr></thead><tbody id="listBody"></tbody></table>
   </div></section>
 
@@ -268,13 +269,14 @@
 
   <!-- 격리 현황 -->
   <section id="v-quar" class="hidden"><div class="card"><h2>부적합품 격리 현황</h2>
+    <div class="tools"><button class="s xl" onclick="exportQuar()">📊 엑셀 저장</button></div>
     <table class="rt"><thead><tr><th>NCR번호</th><th>고객사</th><th>품번</th><th>품명</th><th>불량내용</th><th>입고</th><th>출고</th><th>잔량</th><th>경과일</th><th>최근 처리방안</th></tr></thead><tbody id="quarBody"></tbody></table>
   </div></section>
 
   <!-- CAR 관리대장 -->
   <section id="v-car" class="hidden"><div class="card"><h2>CAR (시정 및 예방 조치) 관리대장</h2>
     <p class="hint">처리안 확정에서 「시정조치 필요」로 승인되면 CAR 번호(발행일-순번, 예 20260907-1)가 자동 부여되어 등록됩니다. CAR 진행(조치·유효성 검증·완료 확인)은 다음 단계에서 연계합니다.</p>
-    <div class="tools"><button class="s" onclick="exportCar()">📊 엑셀 저장</button></div>
+    <div class="tools"><button class="s xl" onclick="exportCar()">📊 엑셀 저장</button></div>
     <table class="rt" style="margin-top:10px"><thead><tr><th>CAR/PAR NO</th><th>구분</th><th>발행일</th><th>NCR</th><th>고객사</th><th>품번</th><th>품명</th><th>부적합 사항</th><th>출처</th><th>조치부서</th><th>의뢰</th><th>조치계획</th><th>조치완료</th><th>유효성</th><th>상태</th></tr></thead><tbody id="carBody"></tbody></table>
   </div></section>
 
@@ -567,7 +569,7 @@ async function openNcr(no){
       <button class="s" title="다음 NCR (→)" onclick="openNcr('${esc(nv.next)}')" ${nv.next?'':'disabled'}>&gt;</button>
       <span class="pos">${nv.index>=0?(nv.index+1)+' / '+nv.total:''} · 등록 순서 기준<span class="kbd">, ← → 키로도 이동</span></span></div>
     <div class="fwrap">${formView(n)}</div>
-    <div class="detail-btns"><button class="s" onclick="printNcr()">🖨 A4 인쇄</button><button class="s" onclick="exportNcr()">📊 엑셀 저장</button><button class="s" onclick="view('list')">목록으로</button></div></div>`;
+    <div class="detail-btns"><button class="s" onclick="printNcr()">🖨 A4 인쇄</button><button class="s xl" onclick="exportNcr()">📊 엑셀 저장</button><button class="s" onclick="view('list')">목록으로</button></div></div>`;
   $('v-detail').innerHTML = h; view('detail'); window.scrollTo(0,0);
   loadDetailPhotos();
 }
@@ -999,9 +1001,14 @@ function printList(){
 }
 
 /* 격리 현황 */
-async function loadQuar(){ const rows=await call('api_quarantine', TOKEN);
+let QUAR=[];
+async function loadQuar(){ const rows=QUAR=await call('api_quarantine', TOKEN);
   $('quarBody').innerHTML = rows.map(r=>`<tr class="click" onclick="openNcr('${esc(r.ncr_no)}')"><td>${esc(r.ncr_no)}</td><td>${esc(r.customer||'')}</td><td>${esc(r.part_no)}</td><td>${esc(r.part_name||'')}</td><td>${esc(r.defect)}</td><td>${r.in_qty}</td><td>${r.out_qty}</td><td><b>${r.balance}</b></td><td class="${r.balance>0&&r.days>7?'over':''}">${r.days}일</td><td>${esc(r.disposition)}</td></tr>`).join('') || '<tr><td colspan="10">격리품이 없습다.</td></tr>'; }
 
+function exportQuar(){ const hd=['NCR번호','고객사','품번','품명','불량내용','입고','출고','잔량','경과일','최근 처리방안'];
+  const rows=[[{v:'부적합품 격리 현황',s:1}],[{v:'출력: '+new Date().toLocaleString('ko-KR')}],hd.map(h=>({v:h,s:2})),
+    ...QUAR.map(r=>[r.ncr_no,r.customer||'',r.part_no,r.part_name||'',r.defect,Number(r.in_qty)||0,Number(r.out_qty)||0,Number(r.balance)||0,Number(r.days)||0,r.disposition||''].map(v=>({v,s:3})))];
+  download(xlsx([{name:'격리 현황', cols:[10,14,16,18,22,8,8,8,8,14], rows, merges:['A1:J1']}]), `격리현황_${today()}.xlsx`); }
 /* 사용자 관리 */
 async function loadUsers(){ const rows=await call('api_adminUsers', TOKEN);
   USERS_ADM=rows;
