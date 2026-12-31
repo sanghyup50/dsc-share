@@ -748,32 +748,32 @@ function causeFormBody(){ const n=CUR.ncr; return `<h2>발생 원인 · 개선�
   <label>발생 원인 <span class="req">*</span></label><textarea id="cCause">${esc(n.cause)}</textarea>
   <label>개선대책 <span class="req">*</span></label><textarea id="cAction" placeholder="1. 임시 대책  2. 근본 대책  3. 검증 계획" style="min-height:110px">${esc(n.action_req)}</textarea>`; }
 function writeBox(track){ const n=CUR.ncr, stage=track==='cause'?'cause':n.status;
-  return `<div class="card">${track==='cause'?causeFormBody():stepForm(n.status)}${routeHtml(stage, n.occur_dept, 'w')}
+  return `<div class="card">${track==='cause'?causeFormBody():stepForm(n.status)}${routeHtml(stage, n.occur_dept, track==='cause'?'wc':'wm')}
     <div class="ebtns"><button class="s" onclick="flowSave('${track}',false)">💾 임시저장</button><button class="p" onclick="flowSave('${track}',true)">제출 (결재 요청)</button></div></div>`; }
 async function flowSave(track, submit){
   const p = track==='cause'? {cause:$('cCause').value, action:$('cAction').value} : collectStep(CUR.ncr.status); if(p===null) return;
   if(!submit){ await call('api_flowDraft', TOKEN, CUR.ncr.ncr_no, track, p); toast('임시저장했습니다.'); return openNcr(CUR.ncr.ncr_no); }
-  const route={reviewer:$('wRev').value, approver:$('wApr').value};
-  if(!route.approver){ $('wApr').classList.add('req-miss'); return toast('승인자를 지정하세요.'); }
+  const pre=track==='cause'?'wc':'wm', route={reviewer:$(pre+'Rev').value, approver:$(pre+'Apr').value};
+  if(!route.approver){ $(pre+'Apr').classList.add('req-miss'); return toast('승인자를 지정하세요.'); }
   await call('api_flowSubmit', TOKEN, CUR.ncr.ncr_no, track, p, route);
   toast('제출했습니다. '+(route.reviewer?route.reviewer+'님 검토':route.approver+'님 승인')+' 대기 · 카톡 요청 버튼으로 알려 주세요.'); ADMOV=false; openNcr(CUR.ncr.ncr_no); }
 function signBox(track, kind){ const n=CUR.ncr; let nx='';
   if(kind==='approve' && track==='main'){ const D=draftObj(), ns=nextStatusOf(n.status, D);
-    if(ns!=='종결') nx+=`<label>다음 단계(${STAGE_LBL[ns]}) 담당자 <span class="req">*</span></label><select id="fNext">${opts(cand(ns).assignee, ns===n.status?n.assignee:'', '선택')}</select>`;
+    if(ns!=='종결') nx+=`<label>다음 단계(${STAGE_LBL[ns]}) 담당자 <span class="req">*</span></label><select id="fNext_${track}">${opts(cand(ns).assignee, ns===n.status?n.assignee:'', '선택')}</select>`;
     else nx+=`<p class="hint">승인하면 NCR이 <b>종결</b>됩니다.</p>`;
-    if(n.status==='평가') nx+=`<label>발생팀(${esc(D.occur_dept||'')}) 담당자 <span class="req">*</span> <small>7일 이내 원인·개선대책 작성</small></label><select id="fNextC">${opts(cand('cause',D.occur_dept).assignee,'','선택')}</select>`; }
+    if(n.status==='평가') nx+=`<label>발생팀(${esc(D.occur_dept||'')}) 담당자 <span class="req">*</span> <small>7일 이내 원인·개선대책 작성</small></label><select id="fNextC_${track}">${opts(cand('cause',D.occur_dept).assignee,'','선택')}</select>`; }
   return `<div class="card sbox"><h2>${kind==='review'?'검토':'승인'} <small>${track==='cause'?'발생팀 대책':STAGE_LBL[n.status]}</small></h2>${track==='main'?draftView(n.status, draftObj()):''}
-    ${nx}<label>의견 <small>(반려 시 사유 필수)</small></label><input id="fCmt">
-    <label>결재 PIN (6자리)</label><input id="fPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" onkeydown="if(event.key==='Enter')flowSign('${track}','${kind}',true)">
+    ${nx}<label>의견 <small>(반려 시 사유 필수)</small></label><input id="fCmt_${track}">
+    <label>결재 PIN (6자리)</label><input id="fPin_${track}" type="password" inputmode="numeric" maxlength="6" autocomplete="off" onkeydown="if(event.key==='Enter')flowSign('${track}','${kind}',true)">
     <div class="ebtns"><button class="s" onclick="flowSign('${track}','${kind}',false)">반려</button><button class="p" onclick="flowSign('${track}','${kind}',true)">${kind==='review'?'검토 완료':'승인'}</button></div></div>`; }
 async function flowSign(track, kind, ok){
-  const pin=$('fPin').value; if(!/^\d{6}$/.test(pin)) return toast('결재 PIN 6자리를 입력하세요.');
-  if(!ok && !$('fCmt').value.trim()) return toast('반려 사유를 입력하세요.');
-  if(kind==='review') await call('api_flowReview', TOKEN, CUR.ncr.ncr_no, track, pin, ok, $('fCmt').value);
-  else { const next={assignee:($('fNext')||{}).value||'', cause_assignee:($('fNextC')||{}).value||''};
-    if(ok && $('fNext') && !next.assignee) return toast('다음 단계 담당자를 지정하세요.');
-    if(ok && $('fNextC') && !next.cause_assignee) return toast('발생팀 담당자를 지정하세요.');
-    await call('api_flowApprove', TOKEN, CUR.ncr.ncr_no, track, pin, ok, $('fCmt').value, next); }
+  const pin=$('fPin_'+track).value; if(!/^\d{6}$/.test(pin)) return toast('결재 PIN 6자리를 입력하세요.');
+  if(!ok && !$('fCmt_'+track).value.trim()) return toast('반려 사유를 입력하세요.');
+  if(kind==='review') await call('api_flowReview', TOKEN, CUR.ncr.ncr_no, track, pin, ok, $('fCmt_'+track).value);
+  else { const next={assignee:($('fNext_'+track)||{}).value||'', cause_assignee:($('fNextC_'+track)||{}).value||''};
+    if(ok && $('fNext_'+track) && !next.assignee) return toast('다음 단계 담당자를 지정하세요.');
+    if(ok && $('fNextC_'+track) && !next.cause_assignee) return toast('발생팀 담당자를 지정하세요.');
+    await call('api_flowApprove', TOKEN, CUR.ncr.ncr_no, track, pin, ok, $('fCmt_'+track).value, next); }
   toast(ok?(kind==='review'?'검토했습니다.':'승인했습니다. 다음 담당자에게 카톡 요청을 보내세요.'):'반려했습니다.'); ADMOV=false; openNcr(CUR.ncr.ncr_no); }
 function draftView(s,p){ const row=(k,v)=>v?`<div class="k">${k}</div><div class="v">${v}</div>`:'';
   let b='';
