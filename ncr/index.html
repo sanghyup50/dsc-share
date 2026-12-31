@@ -119,6 +119,12 @@
   .fhead .meta .v{font-weight:700} .fhead .meta .v.auto{font-weight:400;color:var(--gray)}
   .minfo{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--gray);padding:8px 2px} .minfo b{color:var(--dark);font-weight:700;margin-left:4px}
   .fform{border-top:1px solid var(--line);margin-top:10px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0} .tile{background:#fff;border:1px solid var(--line);border-top:3px solid #1F3864;padding:10px 12px}
+  .tile.w{border-top-color:#C00000} .tile .tl{font-size:12px;color:#555} .tile .tv{font-size:24px;font-weight:bold;color:#1F3864;margin:2px 0} .tile.w .tv{color:#C00000} .tile .tv small{font-size:13px;color:#555} .tile .ts{font-size:11px;color:#777}
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px} .dcard{background:#fff;border:1px solid var(--line);padding:12px} .dcard.wide{grid-column:1/-1} .dcard h3{margin:0 0 8px;font-size:14px;color:#1F3864} .dcard h3 small{font-weight:400;color:#777}
+  .hb{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;font-size:12px;margin:5px 0} .hb .hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ht{background:#F2F4F8;height:14px} .ht i{display:block;height:100%;background:#257de0;border-radius:0 4px 4px 0} .hb:hover .ht i{background:#1b64be} .hv small{color:#C00000}
+  .lg{display:flex;gap:14px;font-size:12px;margin-bottom:6px} .lg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+  .vb{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;height:170px;align-items:end} .vc{display:flex;flex-direction:column;align-items:center;height:100%} .vbars{flex:1;width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;border-bottom:1px solid #bbb} .vbars i{width:40%;max-width:16px;border-radius:4px 4px 0 0;min-height:0} .vc:hover .vbars{background:#F2F4F8} .vx{font-size:11px;color:#555;margin-top:3px} .vn{font-size:10px;color:#777;height:13px}
   button.xl{background:#1D6F42;border-color:#1D6F42;color:#fff;font-weight:bold} button.xl:hover{background:#155632}
   .flowbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0;padding:6px 10px;background:#F7F8FB;border:1px solid var(--line);font-size:13px} .flowbar b{color:var(--dark)} .flowbar .kk{margin-left:auto;background:#FEE500;border-color:#E5CE00;color:#3A1D1D}
   .flowc{color:#C00000;font-size:13px;margin:-2px 0 8px} .route{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px} .hint{font-size:12px;color:#666;margin:4px 0} .sbox{border-color:#1F3864} .draft{margin-bottom:8px}
@@ -204,7 +210,7 @@
 
 <div id="vApp" class="hidden">
 <header><span class="mark">DSC</span><h1>NCR 관리</h1>
-  <nav><button data-v="new" data-ic="✏️">NCR 작성</button><button data-v="list" data-ic="📋">관리대장<span id="myCnt"></span></button><button data-v="car" data-ic="🛠">CAR 관리대장</button><button data-v="quar" data-ic="📦">격리 현황</button><button data-v="users" data-ic="👤" id="navUsers" class="hidden">사용자 관리</button></nav>
+  <nav><button data-v="dash" data-ic="📊">대시보드</button><button data-v="new" data-ic="✏️">NCR 작성</button><button data-v="list" data-ic="📋">관리대장<span id="myCnt"></span></button><button data-v="car" data-ic="🛠">CAR 관리대장</button><button data-v="quar" data-ic="📦">격리 현황</button><button data-v="users" data-ic="👤" id="navUsers" class="hidden">사용자 관리</button></nav>
   <input class="q" id="hQ" type="search" enterkeyhint="search" placeholder="NCR 번호 검색" title="번호 일부만 입력해도 됩니다 (예: 117)" onkeydown="if(event.key==='Enter')goNcr(this.value)"><span class="me" id="me"></span><button class="s" style="padding:3px 8px" onclick="showPin()">PIN 변경</button><button class="s" style="padding:3px 8px" onclick="logout()">로그아웃</button>
 </header>
 <main>
@@ -273,6 +279,12 @@
     <table class="rt"><thead><tr><th>NCR번호</th><th>고객사</th><th>품번</th><th>품명</th><th>불량내용</th><th>입고</th><th>출고</th><th>잔량</th><th>경과일</th><th>최근 처리방안</th></tr></thead><tbody id="quarBody"></tbody></table>
   </div></section>
 
+  <!-- 대시보드 -->
+  <section id="v-dash" class="hidden"><div class="card"><h2>NCR 대시보드</h2>
+    <div class="row"><div><label>기간 (발행일 기준)</label><select id="dPeriod" onchange="drawDash()"><option value="year">올해</option><option value="month">이번 달</option><option value="q3">최근 3개월</option><option value="all">전체</option></select></div>
+      <div><label>&nbsp;</label><button class="s" onclick="loadDash()">↻ 새로고침</button> <button class="s xl" onclick="exportDash()">📊 엑셀 저장</button></div></div>
+    <div id="dashBody"></div></div></section>
+
   <!-- CAR 관리대장 -->
   <section id="v-car" class="hidden"><div class="card"><h2>CAR (시정 및 예방 조치) 관리대장</h2>
     <p class="hint">처리안 확정에서 「시정조치 필요」로 승인되면 CAR 번호(발행일-순번, 예 20260907-1)가 자동 부여되어 등록됩니다. CAR 진행(조치·유효성 검증·완료 확인)은 다음 단계에서 연계합니다.</p>
@@ -320,7 +332,7 @@ async function call(fn, ...args){
 function show(id){ ['vLogin','vPin','vApp'].forEach(v=>$(v).classList.toggle('hidden', v!==id)); }
 function view(v){ document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden')); $('v-'+v).classList.remove('hidden'); window.scrollTo(0,0);
   document.querySelectorAll('header nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
-  if(v==='list') loadList(); if(v==='quar') loadQuar(); if(v==='users') loadUsers(); if(v==='car') loadCar(); }
+  if(v==='list') loadList(); if(v==='quar') loadQuar(); if(v==='users') loadUsers(); if(v==='car') loadCar(); if(v==='dash') loadDash(); }
 document.querySelectorAll('header nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 /* 스마트폰 카드형 표: 머리글을 각 칸의 라벨(data-label)로 복사 */
 function labelize(){ document.querySelectorAll('table.rt').forEach(t=>{
@@ -1009,6 +1021,56 @@ function exportQuar(){ const hd=['NCR번호','고객사','품번','품명','불�
   const rows=[[{v:'부적합품 격리 현황',s:1}],[{v:'출력: '+new Date().toLocaleString('ko-KR')}],hd.map(h=>({v:h,s:2})),
     ...QUAR.map(r=>[r.ncr_no,r.customer||'',r.part_no,r.part_name||'',r.defect,Number(r.in_qty)||0,Number(r.out_qty)||0,Number(r.balance)||0,Number(r.days)||0,r.disposition||''].map(v=>({v,s:3})))];
   download(xlsx([{name:'격리 현황', cols:[10,14,16,18,22,8,8,8,8,14], rows, merges:['A1:J1']}]), `격리현황_${today()}.xlsx`); }
+/* ===== 대시보드 (2026-12-31) ===== */
+let DASH={ncr:[],car:[],quar:[]};
+async function loadDash(){ $('dashBody').innerHTML='<div class="empty">불러오는 중…</div>';
+  const [ncr,car,quar]=await Promise.all([call('api_listNcr',TOKEN,{}),call('api_listCar',TOKEN).catch(()=>[]),call('api_quarantine',TOKEN).catch(()=>[])]);
+  DASH={ncr,car,quar}; drawDash(); }
+function dashRange(){ const v=$('dPeriod').value, now=new Date(), y=now.getFullYear(), m=now.getMonth(), p=n=>String(n).padStart(2,'0');
+  if(v==='month') return [y+'-'+p(m+1)+'-01','9999'];
+  if(v==='q3'){ const d=new Date(y,m-2,1); return [d.getFullYear()+'-'+p(d.getMonth()+1)+'-01','9999']; }
+  if(v==='year') return [y+'-01-01','9999'];
+  return ['0000','9999']; }
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const dday=(a,b)=>(new Date(String(b).replace(' ','T').slice(0,19)+'+09:00')-new Date(String(a).replace(' ','T').slice(0,19)+'+09:00'))/864e5;
+function tile(lbl,val,sub,warn){ return `<div class="tile ${warn?'w':''}"><div class="tl">${lbl}</div><div class="tv">${val}</div><div class="ts">${sub||'&nbsp;'}</div></div>`; }
+function hbars(title,rows,unit,extra){ const max=Math.max(1,...rows.map(r=>r[1]));
+  return `<div class="dcard"><h3>${title}</h3>${rows.length?rows.map(r=>`<div class="hb" title="${esc(r[0])}: ${r[1]}${unit}${r[2]?' · '+esc(r[2]):''}"><span class="hl">${esc(r[0])}</span><span class="ht"><i style="width:${r[1]?Math.max(2,r[1]/max*100):0}%"></i></span><span class="hv">${r[1]}${unit}${r[2]?` <small>${esc(r[2])}</small>`:''}</span></div>`).join(''):'<div class="empty">자료 없음</div>'}${extra||''}</div>`; }
+function drawDash(){ const [s,e]=dashRange(), all=DASH.ncr, L=all.filter(r=>r.issue_date>=s && r.issue_date<=e);
+  const closed=L.filter(r=>r.status==='종결'), open=L.filter(r=>r.status!=='종결');
+  const late=open.filter(r=>r.overdue||r.cause_delay), lead=closed.filter(r=>r.closed_at).map(r=>dday(r.issue_at||r.issue_date, r.closed_at));
+  const avg=lead.length?Math.round(lead.reduce((a,b)=>a+b,0)/lead.length*10)/10:null, in10=lead.filter(x=>x<=10).length;
+  const nos=new Set(L.map(r=>String(r.ncr_no))), cars=DASH.car.filter(c=>nos.has(String(c.ncr_no)));
+  const fc=L.filter(r=>Number(r.fcost)>0), fsum=fc.reduce((a,r)=>a+Number(r.fcost),0), prov=fc.filter(r=>r.fcost_status==='잠정').length;
+  const rep=L.filter(r=>Number(r.repeat_defect)>0).length, info=L.filter(r=>r.info_check).length;
+  const qbal=DASH.quar.reduce((a,q)=>a+Math.max(0,Number(q.balance)||0),0), qold=DASH.quar.filter(q=>q.balance>0&&q.days>7).length;
+  const tiles=[tile('등록 건수',L.length,'기간 내 발행'),tile('종결 건수 / 종결율',`${closed.length} <small>/ ${pct(closed.length,L.length)}%</small>`,'종결 ÷ 등록'),
+    tile('진행 건수',open.length,'미종결'),tile('지연 건수 / 지연율',`${late.length} <small>/ ${pct(late.length,open.length)}%</small>`,'지연 ÷ 진행 (단계·발생팀 기한 초과)',late.length>0),
+    tile('평균 처리기간',avg==null?'-':avg+' <small>일</small>','발행 → 종결 (종결 건)'),tile('10일 내 종결율',lead.length?pct(in10,lead.length)+'<small>%</small>':'-','처리 7일 + 결과확인 3일 기준'),
+    tile('반복 불량률',`${pct(rep,L.length)}<small>%</small>`,`동일 품목·동일 불량 이력 ${rep}건`,rep>0),tile('CAR 발행 / 발행율',`${cars.length} <small>/ ${pct(cars.length,L.length)}%</small>`,'CAR ÷ 등록'),
+    tile('F-COST 합계',fsum?Math.round(fsum).toLocaleString()+' <small>원</small>':'-',fc.length?`건당 ${Math.round(fsum/fc.length).toLocaleString()}원${prov?' · 잠정 '+prov+'건':''}`:''),
+    tile('격리 잔량',qbal+' <small>EA</small>',`7일 초과 체류 ${qold}건 (전체 기간)`,qold>0),tile('입력정보 확인',info,'BOM·품목 정보 누락 건',info>0)];
+  // 월별 등록·종결 (최근 12개월)
+  const now=new Date(), months=[]; for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); }
+  const reg=months.map(m=>all.filter(r=>String(r.issue_date).slice(0,7)===m).length), clo=months.map(m=>all.filter(r=>String(r.closed_at||'').slice(0,7)===m).length);
+  const mx=Math.max(1,...reg,...clo);
+  const monthly=`<div class="dcard wide"><h3>월별 등록 · 종결 <small>(최근 12개월, 종결은 종결일 기준)</small></h3>
+    <div class="lg"><span><i style="background:#257de0"></i>등록</span><span><i style="background:#f47230"></i>종결</span></div>
+    <div class="vb">${months.map((m,i)=>`<div class="vc" title="${m} · 등록 ${reg[i]}건 · 종결 ${clo[i]}건"><div class="vbars"><i style="height:${reg[i]/mx*100}%;background:#257de0"></i><i style="height:${clo[i]/mx*100}%;background:#f47230"></i></div><div class="vx">${m.slice(5)}월</div><div class="vn">${reg[i]||''}${clo[i]?'/'+clo[i]:''}</div></div>`).join('')}</div></div>`;
+  const stage=['등록','평가','처리안확정','처리집행','결과확인'].map(k=>{ const a=open.filter(r=>r.status===k); const d=a.filter(r=>r.overdue).length; return [STAGE_LBL[k],a.length,d?'지연 '+d:'']; });
+  const cnt=(arr,key)=>{ const o={}; arr.forEach(r=>{ const k=(typeof key==='function'?key(r):r[key])||'(미지정)'; o[k]=(o[k]||0)+1; }); return Object.entries(o).sort((a,b)=>b[1]-a[1]); };
+  const occ=cnt(L.filter(r=>r.occur_dept),'occur_dept').map(([k,v])=>[k,v,(()=>{ const d=L.filter(r=>r.occur_dept===k&&r.cause_delay).length; return d?'대책 지연 '+d:''; })()]);
+  const top=cnt(L,'defect').slice(0,5), det=cnt(L,'detect_dept'), part=cnt(L,r=>r.part_name||r.part_no).slice(0,5);
+  const fcd=Object.entries(L.reduce((o,r)=>{ if(Number(r.fcost)>0){ const k=r.occur_dept||'(미지정)'; o[k]=(o[k]||0)+Number(r.fcost); } return o; },{})).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,Math.round(v/1000),'']);
+  $('dashBody').innerHTML=`<div class="tiles">${tiles.join('')}</div><div class="dgrid">${monthly}
+    ${hbars('단계별 진행 현황 <small>(미종결)</small>',stage,'건')}${hbars('발생팀별 건수',occ,'건')}
+    ${hbars('불량명 Top 5',top,'건')}${hbars('품목 Top 5',part,'건')}${hbars('검출부서별 건수',det,'건')}${hbars('발생팀별 F-COST <small>(천원)</small>',fcd,'')}</div>
+    <p class="hint">기간: 발행일 기준 ${$('dPeriod').selectedOptions[0].text}. 지연 = 현재 단계 기한 초과 또는 발생팀 원인·개선대책 7일 초과(미종결 건). 격리 잔량은 기간과 무관한 현재값입니다.</p>`; }
+function exportDash(){ const [s,e]=dashRange(), L=DASH.ncr.filter(r=>r.issue_date>=s&&r.issue_date<=e);
+  const rows=[[{v:'NCR 대시보드 지표',s:1}],[{v:'기간: '+$('dPeriod').selectedOptions[0].text+' · 출력: '+new Date().toLocaleString('ko-KR')}],[{v:'지표',s:2},{v:'값',s:2},{v:'계산 기준',s:2}],
+    ...[...document.querySelectorAll('#dashBody .tile')].map(t=>[t.querySelector('.tl').textContent,t.querySelector('.tv').textContent,t.querySelector('.ts').textContent].map(v=>({v,s:3})))];
+  download(xlsx([{name:'대시보드', cols:[22,18,40], rows, merges:['A1:C1']}]), `NCR_대시보드_${today()}.xlsx`); }
+
 /* 사용자 관리 */
 async function loadUsers(){ const rows=await call('api_adminUsers', TOKEN);
   USERS_ADM=rows;
