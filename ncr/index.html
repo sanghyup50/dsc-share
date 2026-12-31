@@ -281,7 +281,9 @@
 
   <!-- 대시보드 -->
   <section id="v-dash" class="hidden"><div class="card"><h2>NCR 대시보드</h2>
-    <div class="row"><div><label>기간 (발행일 기준)</label><select id="dPeriod" onchange="drawDash()"><option value="year">올해</option><option value="month">이번 달</option><option value="q3">최근 3개월</option><option value="all">전체</option></select></div>
+    <div class="row"><div><label>시작일 (발행일 기준)</label><input type="date" id="dFrom" onchange="drawDash()"></div>
+      <div><label>종료일</label><div style="display:flex;gap:8px;align-items:center"><input type="date" id="dTo" onchange="$('dNow').checked=false;drawDash()" style="flex:1"><label class="chk" style="white-space:nowrap"><input type="checkbox" id="dNow" checked onchange="drawDash()">현재까지</label></div></div>
+      <div><label>빠른 선택</label><div style="display:flex;gap:4px;flex-wrap:wrap"><button class="s" onclick="dashPreset('month')">이번 달</button><button class="s" onclick="dashPreset('q3')">최근 3개월</button><button class="s" onclick="dashPreset('year')">올해</button><button class="s" onclick="dashPreset('all')">전체</button></div></div>
       <div><label>&nbsp;</label><button class="s" onclick="loadDash()">↻ 새로고침</button> <button class="s xl" onclick="exportDash()">📊 엑셀 저장</button></div></div>
     <div id="dashBody"></div></div></section>
 
@@ -1026,11 +1028,14 @@ let DASH={ncr:[],car:[],quar:[]};
 async function loadDash(){ $('dashBody').innerHTML='<div class="empty">불러오는 중…</div>';
   const [ncr,car,quar]=await Promise.all([call('api_listNcr',TOKEN,{}),call('api_listCar',TOKEN).catch(()=>[]),call('api_quarantine',TOKEN).catch(()=>[])]);
   DASH={ncr,car,quar}; drawDash(); }
-function dashRange(){ const v=$('dPeriod').value, now=new Date(), y=now.getFullYear(), m=now.getMonth(), p=n=>String(n).padStart(2,'0');
-  if(v==='month') return [y+'-'+p(m+1)+'-01','9999'];
-  if(v==='q3'){ const d=new Date(y,m-2,1); return [d.getFullYear()+'-'+p(d.getMonth()+1)+'-01','9999']; }
-  if(v==='year') return [y+'-01-01','9999'];
-  return ['0000','9999']; }
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function dashPreset(v){ const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  $('dFrom').value = v==='month'?ymd(new Date(y,m,1)) : v==='q3'?ymd(new Date(y,m-2,1)) : v==='year'?ymd(new Date(y,0,1)) : '';
+  $('dNow').checked=true; $('dTo').value=''; drawDash(); }
+function dashRange(){ if(!$('dFrom').value && $('dFrom').dataset.init!=='1'){ $('dFrom').dataset.init='1'; $('dFrom').value=ymd(new Date(new Date().getFullYear(),0,1)); }
+  const to=$('dNow').checked?ymd(new Date()):($('dTo').value||ymd(new Date())); if($('dNow').checked) $('dTo').value=to;
+  return [$('dFrom').value||'0000-00-00', to]; }
+function dashLabel(){ const [s,e]=dashRange(); return (s==='0000-00-00'?'처음':s)+' ~ '+e+($('dNow').checked?' (현재)':''); }
 const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
 const dday=(a,b)=>(new Date(String(b).replace(' ','T').slice(0,19)+'+09:00')-new Date(String(a).replace(' ','T').slice(0,19)+'+09:00'))/864e5;
 function tile(lbl,val,sub,warn){ return `<div class="tile ${warn?'w':''}"><div class="tl">${lbl}</div><div class="tv">${val}</div><div class="ts">${sub||'&nbsp;'}</div></div>`; }
@@ -1042,13 +1047,16 @@ function drawDash(){ const [s,e]=dashRange(), all=DASH.ncr, L=all.filter(r=>r.is
   const avg=lead.length?Math.round(lead.reduce((a,b)=>a+b,0)/lead.length*10)/10:null, in10=lead.filter(x=>x<=10).length;
   const nos=new Set(L.map(r=>String(r.ncr_no))), cars=DASH.car.filter(c=>nos.has(String(c.ncr_no)));
   const fc=L.filter(r=>Number(r.fcost)>0), fsum=fc.reduce((a,r)=>a+Number(r.fcost),0), prov=fc.filter(r=>r.fcost_status==='잠정').length;
+  const fP=L.reduce((a,r)=>a+Number(r.fc_product||0),0), fL=L.reduce((a,r)=>a+Number(r.fc_labor||0),0), fE=L.reduce((a,r)=>a+Number(r.fc_etc||0),0);
   const rep=L.filter(r=>Number(r.repeat_defect)>0).length, info=L.filter(r=>r.info_check).length;
   const qbal=DASH.quar.reduce((a,q)=>a+Math.max(0,Number(q.balance)||0),0), qold=DASH.quar.filter(q=>q.balance>0&&q.days>7).length;
   const tiles=[tile('등록 건수',L.length,'기간 내 발행'),tile('종결 건수 / 종결율',`${closed.length} <small>/ ${pct(closed.length,L.length)}%</small>`,'종결 ÷ 등록'),
     tile('진행 건수',open.length,'미종결'),tile('지연 건수 / 지연율',`${late.length} <small>/ ${pct(late.length,open.length)}%</small>`,'지연 ÷ 진행 (단계·발생팀 기한 초과)',late.length>0),
     tile('평균 처리기간',avg==null?'-':avg+' <small>일</small>','발행 → 종결 (종결 건)'),tile('10일 내 종결율',lead.length?pct(in10,lead.length)+'<small>%</small>':'-','처리 7일 + 결과확인 3일 기준'),
     tile('반복 불량률',`${pct(rep,L.length)}<small>%</small>`,`동일 품목·동일 불량 이력 ${rep}건`,rep>0),tile('CAR 발행 / 발행율',`${cars.length} <small>/ ${pct(cars.length,L.length)}%</small>`,'CAR ÷ 등록'),
-    tile('F-COST 합계',fsum?Math.round(fsum).toLocaleString()+' <small>원</small>':'-',fc.length?`건당 ${Math.round(fsum/fc.length).toLocaleString()}원${prov?' · 잠정 '+prov+'건':''}`:''),
+    tile('F-COST 종합',fsum?Math.round(fsum).toLocaleString()+' <small>원</small>':'-',fc.length?`${fc.length}건 · 건당 ${Math.round(fsum/fc.length).toLocaleString()}원${prov?' · 잠정 '+prov+'건':''}`:''),
+    tile('F-COST 제품',fP?Math.round(fP).toLocaleString()+' <small>원</small>':'-','폐기·특채·등급전환 (수량×표준원가)'),
+    tile('F-COST 인건비',fL?Math.round(fL).toLocaleString()+' <small>원</small>':'-','재작업·수리·선별 (공수×임률)'+(fE?` · 기타 ${Math.round(fE).toLocaleString()}원 별도`:'')),
     tile('격리 잔량',qbal+' <small>EA</small>',`7일 초과 체류 ${qold}건 (전체 기간)`,qold>0),tile('입력정보 확인',info,'BOM·품목 정보 누락 건',info>0)];
   // 월별 등록·종결 (최근 12개월)
   const now=new Date(), months=[]; for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); }
@@ -1064,10 +1072,10 @@ function drawDash(){ const [s,e]=dashRange(), all=DASH.ncr, L=all.filter(r=>r.is
   const fcd=Object.entries(L.reduce((o,r)=>{ if(Number(r.fcost)>0){ const k=r.occur_dept||'(미지정)'; o[k]=(o[k]||0)+Number(r.fcost); } return o; },{})).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,Math.round(v/1000),'']);
   $('dashBody').innerHTML=`<div class="tiles">${tiles.join('')}</div><div class="dgrid">${monthly}
     ${hbars('단계별 진행 현황 <small>(미종결)</small>',stage,'건')}${hbars('발생팀별 건수',occ,'건')}
-    ${hbars('불량명 Top 5',top,'건')}${hbars('품목 Top 5',part,'건')}${hbars('검출부서별 건수',det,'건')}${hbars('발생팀별 F-COST <small>(천원)</small>',fcd,'')}</div>
-    <p class="hint">기간: 발행일 기준 ${$('dPeriod').selectedOptions[0].text}. 지연 = 현재 단계 기한 초과 또는 발생팀 원인·개선대책 7일 초과(미종결 건). 격리 잔량은 기간과 무관한 현재값입니다.</p>`; }
+    ${hbars('불량명 Top 5',top,'건')}${hbars('품목 Top 5',part,'건')}${hbars('검출부서별 건수',det,'건')}${hbars('발생팀별 F-COST <small>(천원)</small>',fcd,'')}${hbars('F-COST 구분 <small>(천원)</small>',[['제품',Math.round(fP/1000),''],['인건비',Math.round(fL/1000),''],['기타',Math.round(fE/1000),'']].filter(x=>x[1]||x[0]!=='기타'),'')}</div>
+    <p class="hint">기간: 발행일 기준 ${dashLabel()}. F-COST 종합 = 제품 + 인건비 + 기타(직접 입력 금액). 지연 = 현재 단계 기한 초과 또는 발생팀 원인·개선대책 7일 초과(미종결 건). 격리 잔량은 기간과 무관한 현재값입니다.</p>`; }
 function exportDash(){ const [s,e]=dashRange(), L=DASH.ncr.filter(r=>r.issue_date>=s&&r.issue_date<=e);
-  const rows=[[{v:'NCR 대시보드 지표',s:1}],[{v:'기간: '+$('dPeriod').selectedOptions[0].text+' · 출력: '+new Date().toLocaleString('ko-KR')}],[{v:'지표',s:2},{v:'값',s:2},{v:'계산 기준',s:2}],
+  const rows=[[{v:'NCR 대시보드 지표',s:1}],[{v:'기간: '+dashLabel()+' · 출력: '+new Date().toLocaleString('ko-KR')}],[{v:'지표',s:2},{v:'값',s:2},{v:'계산 기준',s:2}],
     ...[...document.querySelectorAll('#dashBody .tile')].map(t=>[t.querySelector('.tl').textContent,t.querySelector('.tv').textContent,t.querySelector('.ts').textContent].map(v=>({v,s:3})))];
   download(xlsx([{name:'대시보드', cols:[22,18,40], rows, merges:['A1:C1']}]), `NCR_대시보드_${today()}.xlsx`); }
 
